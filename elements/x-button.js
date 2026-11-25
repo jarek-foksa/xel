@@ -940,8 +940,10 @@ export default class XButtonElement extends HTMLElement {
           this.#openPopover();
         }
         else {
-          event.preventDefault();
-          this.click();
+          if (this.expanded === false) {
+            event.preventDefault();
+            this.click();
+          }
         }
       }
 
@@ -955,8 +957,10 @@ export default class XButtonElement extends HTMLElement {
           this.#openPopover();
         }
         else {
-          event.preventDefault();
-          this.click();
+          if (this.expanded === false) {
+            event.preventDefault();
+            this.click();
+          }
         }
       }
 

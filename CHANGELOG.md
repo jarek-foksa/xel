@@ -1,6 +1,10 @@
 
 # CHANGELOG
 
+## 0.45.2 (PENDING)
+
+- [Fixed] Arrow up/down keys should not trigger "click" event when button is expanded
+
 ## 0.45.1 (2026-11-12)
 
 - [Fixed] Newly opened tab is not animated when using Cupertino theme
