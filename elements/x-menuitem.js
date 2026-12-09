@@ -241,7 +241,7 @@ export default class XMenuItemElement extends HTMLElement {
     });
 
     this.#updateArrowIconVisibility();
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
 
     this.#observer.observe(this, {childList: true, attributes: false, characterData: false, subtree: false});
 
@@ -259,7 +259,7 @@ export default class XMenuItemElement extends HTMLElement {
       return;
     }
     else if (name === "disabled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
   }
 
@@ -291,7 +291,7 @@ export default class XMenuItemElement extends HTMLElement {
     }
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "menuitem");
     this.setAttribute("aria-disabled", this.disabled);
 
@@ -365,7 +365,7 @@ export default class XMenuItemElement extends HTMLElement {
   }
 
   async #onClick(event) {
-    if (event.buttons > 1) {
+    if (this.disabled || this.#triggering || event.buttons > 1) {
       return;
     }
 
@@ -399,14 +399,14 @@ export default class XMenuItemElement extends HTMLElement {
     }
 
     // Trigger effect
-    if (!this.querySelector(":scope > x-menu") && this.parentElement.localName !== "x-menubar") {
+    if (!this.querySelector(":scope > x-menu") && this.parentElement?.localName !== "x-menubar") {
       let triggerEffect = getComputedStyle(this).getPropertyValue("--trigger-effect").trim();
 
       if (triggerEffect === "blink") {
         this.#triggering = true;
 
         if (this.#wasFocused) {
-          this.parentElement.focus();
+          this.parentElement?.focus();
           await sleep(85);
           this.focus();
           await sleep(85);
@@ -414,7 +414,7 @@ export default class XMenuItemElement extends HTMLElement {
         else {
           this.focus();
           await sleep(85);
-          this.parentElement.focus();
+          this.parentElement?.focus();
           await sleep(85);
         }
 
@@ -442,6 +442,10 @@ export default class XMenuItemElement extends HTMLElement {
   }
 
   #onKeyDown(event) {
+    if (event.repeat) {
+      return;
+    }
+
     if (event.code === "Enter" || event.code === "NumpadEnter" || event.code === "Space") {
       event.preventDefault();
 

@@ -25,7 +25,6 @@ export default class XIconElement extends HTMLElement {
 
   static #shadowStyleSheet = css`
     :host {
-      display: block;
       color: currentColor;
       display: flex;
       align-items: center;
@@ -60,7 +59,7 @@ export default class XIconElement extends HTMLElement {
    * @default ""
    */
   get href() {
-    return this.hasAttribute("href") ? this.getAttribute("href") : "";
+    return this.hasAttribute("href") ? this.getAttribute("href").trim() : "";
   }
   set href(href) {
     this.setAttribute("href", href);
@@ -156,7 +155,7 @@ export default class XIconElement extends HTMLElement {
 
   async #update() {
     let symbol = null;
-    let href = this.href.trim();
+    let href = this.href;
 
     if (href !== "") {
       let path = null;
@@ -177,11 +176,20 @@ export default class XIconElement extends HTMLElement {
         // Default icons
         if (path === null) {
           await Xel.whenIconsReady;
+
+          if (this.href !== href) {
+            return;
+          }
+
           symbol = Xel.queryIcon("#" + CSS.escape(id));
         }
         // Custom icons
         else {
           let iconsElement = await getIcons(path);
+
+          if (this.href !== href) {
+            return;
+          }
 
           if (iconsElement) {
             symbol = iconsElement.querySelector("#" + CSS.escape(id));

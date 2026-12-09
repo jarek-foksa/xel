@@ -42,6 +42,12 @@ export let getIcons = (iconsURL) => {
       }
       else {
         console.error(`Xel failed to fetch the icons: ${iconsURL}`);
+
+        for (let callback of cache[iconsURL].callbacks) {
+          callback(null);
+        }
+
+        delete cache[iconsURL];
       }
     }
   });
