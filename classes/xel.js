@@ -508,139 +508,127 @@ export default new class Xel extends EventEmitter {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #fetchTheme(url) {
-    return new Promise(async (resolve) => {
-      let response = await fetch(url);
-      let themeText = await response.text();
+  async #fetchTheme(url) {
+    let response = await fetch(url);
+    let themeText = await response.text();
 
-      for (let [importRuleURL, importRuleText] of this.#getThemeImportRules(themeText)) {
-        // Resolve relative importRuleURL
-        if (importRuleURL.startsWith(".")) {
-          if (!url.startsWith(".") && !url.startsWith("blob:") && !url.startsWith("data:")) {
-            let baseURL =  "https://xel-toolkit.org" + url;
-            importRuleURL = new URL(importRuleURL, baseURL).pathname;
-          }
+    for (let [importRuleURL, importRuleText] of this.#getThemeImportRules(themeText)) {
+      // Resolve relative importRuleURL
+      if (importRuleURL.startsWith(".")) {
+        if (!url.startsWith(".") && !url.startsWith("blob:") && !url.startsWith("data:")) {
+          let baseURL =  "https://xel-toolkit.org" + url;
+          importRuleURL = new URL(importRuleURL, baseURL).pathname;
         }
-
-        let importText = await this.#fetchTheme(importRuleURL);
-        themeText = themeText.replace(importRuleText, importText);
       }
 
-      resolve(themeText);
-    });
+      let importText = await this.#fetchTheme(importRuleURL);
+      themeText = themeText.replace(importRuleText, importText);
+    }
+
+    return themeText;
   }
 
-  #loadTheme(url) {
-    return new Promise(async (resolve) => {
-      if (this.#themeReadyCallbacks === null) {
-        this.#themeReadyCallbacks = [];
-      }
+  async #loadTheme(url) {
+    if (this.#themeReadyCallbacks === null) {
+      this.#themeReadyCallbacks = [];
+    }
 
-      let cssText = await this.#fetchTheme(url);
-      this.#themeStyleSheet.replaceSync(cssText);
+    let cssText = await this.#fetchTheme(url);
+    this.#themeStyleSheet.replaceSync(cssText);
 
-      this.#updateAutocapitlizeProperty();
-      this.#updateThemeColors();
+    this.#updateAutocapitlizeProperty();
+    this.#updateThemeColors();
 
-      if (this.#themeReadyCallbacks !== null) {
-        for (let callback of this.#themeReadyCallbacks) {
-          callback();
-        }
-
-        this.#themeReadyCallbacks = null;
-      }
-
-      resolve();
-    });
-  }
-
-  #loadIcons(urls) {
-    return new Promise(async (resolve) => {
-      if (this.#iconsReadyCalbacks === null) {
-        this.#iconsReadyCalbacks = [];
-      }
-
-      this.#iconsElements = [];
-
-      for (let url of urls) {
-        let iconsElement = await getIcons(url);
-        this.#iconsElements.push(iconsElement);
-      }
-
-      for (let callback of this.#iconsReadyCalbacks) {
+    if (this.#themeReadyCallbacks !== null) {
+      for (let callback of this.#themeReadyCallbacks) {
         callback();
       }
 
-      this.#iconsReadyCalbacks = null;
-      resolve();
-    });
+      this.#themeReadyCallbacks = null;
+    }
   }
 
-  #loadLocales(urls) {
-    return new Promise(async (resolve) => {
-      if (this.#localesReadyCallbacks === null) {
-        this.#localesReadyCallbacks = [];
+  async #loadIcons(urls) {
+    if (this.#iconsReadyCalbacks === null) {
+      this.#iconsReadyCalbacks = [];
+    }
+
+    this.#iconsElements = [];
+
+    for (let url of urls) {
+      let iconsElement = await getIcons(url);
+      this.#iconsElements.push(iconsElement);
+    }
+
+    for (let callback of this.#iconsReadyCalbacks) {
+      callback();
+    }
+
+    this.#iconsReadyCalbacks = null;
+  }
+
+  async #loadLocales(urls) {
+    if (this.#localesReadyCallbacks === null) {
+      this.#localesReadyCallbacks = [];
+    }
+
+    let ids = urls.map((url) => {
+      if (url.startsWith("blob:")) {
+        let lang = url.substring(url.lastIndexOf("#") + 1);
+        return lang;
       }
-
-      let ids = urls.map((url) => {
-        if (url.startsWith("blob:")) {
-          let lang = url.substring(url.lastIndexOf("#") + 1);
-          return lang;
-        }
-        else {
-          let fileName = url.substring(url.lastIndexOf("/") + 1);
-          let lang = fileName.substring(0, fileName.indexOf("."));
-          return lang;
-        }
-      });
-
-      if (ids.length === 0) {
-        ids.push("en");
+      else {
+        let fileName = url.substring(url.lastIndexOf("/") + 1);
+        let lang = fileName.substring(0, fileName.indexOf("."));
+        return lang;
       }
-
-      let bundle = new FluentBundle([ids[0]], {
-        useIsolating: false,
-        functions: {
-          RELDATETIME: (args = []) => {
-            let date;
-
-            if (args[0] instanceof FluentNumber) {
-              date = new Date(args[0].value);
-            }
-            else if (typeof args[0] === "string") {
-              date = new Date(Number.parseInt(args[0]));
-            }
-            else {
-              throw new TypeError("Invalid argument to RELDATETIME");
-            }
-
-            return getRelDisplayDate(date, new Date(), ids);
-          }
-        }
-      });
-
-      for (let i = urls.length-1; i >= 0; i -= 1) {
-        let url = urls[i];
-        let source = await (await fetch(url)).text();
-        let resource = new FluentResource(source);
-        let errors = bundle.addResource(resource, {allowOverrides: true});
-
-        // Syntax errors are per-message and don't break the whole resource
-        if (errors.length) {
-          console.info("Found localization syntax errors", errors);
-        }
-      }
-
-      this.#localesBundle = bundle;
-      this.#updateAutocapitlizeProperty();
-
-      for (let callback of this.#localesReadyCallbacks) {
-        callback();
-      }
-
-      this.#localesReadyCallbacks = null;
-      resolve();
     });
+
+    if (ids.length === 0) {
+      ids.push("en");
+    }
+
+    let bundle = new FluentBundle([ids[0]], {
+      useIsolating: false,
+      functions: {
+        RELDATETIME: (args = []) => {
+          let date;
+
+          if (args[0] instanceof FluentNumber) {
+            date = new Date(args[0].value);
+          }
+          else if (typeof args[0] === "string") {
+            date = new Date(Number.parseInt(args[0]));
+          }
+          else {
+            throw new TypeError("Invalid argument to RELDATETIME");
+          }
+
+          return getRelDisplayDate(date, new Date(), ids);
+        }
+      }
+    });
+
+    for (let i = urls.length-1; i >= 0; i -= 1) {
+      let url = urls[i];
+      let source = await (await fetch(url)).text();
+      let resource = new FluentResource(source);
+      let errors = bundle.addResource(resource, {allowOverrides: true});
+
+      // Syntax errors are per-message and don't break the whole resource
+      if (errors.length) {
+        console.info("Found localization syntax errors", errors);
+      }
+    }
+
+    this.#localesBundle = bundle;
+    this.#updateAutocapitlizeProperty();
+
+    for (let callback of this.#localesReadyCallbacks) {
+      callback();
+    }
+
+    this.#localesReadyCallbacks = null;
   }
 
   #updateAutocapitlizeProperty() {

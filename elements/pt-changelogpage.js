@@ -56,49 +56,45 @@ export default class PTChangelogPageElement extends PTPage {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #update() {
-    return new Promise(async (resolve) => {
-      if (this._shadowRoot.childElementCount === 0) {
-        let changelogMarkdown = await (await fetch("/CHANGELOG.md")).text();
-        let changelog = new ChangelogParser().parse(changelogMarkdown);
-        let changelogHTML = "<h1>Changelog</h1>";
+  async #update() {
+    if (this._shadowRoot.childElementCount === 0) {
+      let changelogMarkdown = await (await fetch("/CHANGELOG.md")).text();
+      let changelog = new ChangelogParser().parse(changelogMarkdown);
+      let changelogHTML = "<h1>Changelog</h1>";
 
-        for (let release of changelog) {
-          let itemsHTML = `<ul>`;
+      for (let release of changelog) {
+        let itemsHTML = `<ul>`;
 
-          let displayDate;
+        let displayDate;
 
-          if (release.date === "PENDING") {
-            displayDate = "Pending";
-          }
-          else {
-            displayDate = new Date(release.date).toLocaleString("en-US", {year: "numeric", month: "long", day: "numeric"});
-          }
+        if (release.date === "PENDING") {
+          displayDate = "Pending";
+        }
+        else {
+          displayDate = new Date(release.date).toLocaleString("en-US", {year: "numeric", month: "long", day: "numeric"});
+        }
 
-          for (let item of release.items) {
-            let tagsHTML = item.tags.map(tag => `<x-tag size="small">${tag}</x-tag>`).join("");
+        for (let item of release.items) {
+          let tagsHTML = item.tags.map(tag => `<x-tag size="small">${tag}</x-tag>`).join("");
 
-            itemsHTML += `
-              <li>${tagsHTML} ${this.#markdownToHTML(item.text)}</li>
-            `;
-          }
-
-          itemsHTML += `</ul>`;
-
-          changelogHTML += `
-            <x-card>
-              <h3 id="v${release.version}">Version ${release.version}</h3>
-              <h4>${displayDate}</h4>
-              ${itemsHTML}
-            </x-card>
+          itemsHTML += `
+            <li>${tagsHTML} ${this.#markdownToHTML(item.text)}</li>
           `;
         }
 
-        this._shadowRoot.innerHTML = changelogHTML;
+        itemsHTML += `</ul>`;
+
+        changelogHTML += `
+          <x-card>
+            <h3 id="v${release.version}">Version ${release.version}</h3>
+            <h4>${displayDate}</h4>
+            ${itemsHTML}
+          </x-card>
+        `;
       }
 
-      resolve();
-    });
+      this._shadowRoot.innerHTML = changelogHTML;
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

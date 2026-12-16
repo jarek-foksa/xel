@@ -254,46 +254,42 @@ export default class XNavItemElement extends HTMLElement {
    * @method
    * @type {(animate?: boolean) => Promise<void>}
    */
-  expand(animate = true) {
-    return new Promise(async (resolve) => {
-      if (this.expanded === false) {
-        if (animate === false) {
-          this.#clearCurrentAnimations();
+  async expand(animate = true) {
+    if (this.expanded === false) {
+      if (animate === false) {
+        this.#clearCurrentAnimations();
+        this.removeAttribute("animating");
+        this.expanded = true;
+      }
+      else if (animate === true) {
+        let startBBox = this["#main"].getBoundingClientRect();
+
+        this.#clearCurrentAnimations();
+        this.removeAttribute("animating");
+        this.expanded = true;
+
+        let endBBox = this["#main"].getBoundingClientRect();
+        this.setAttribute("animating", "");
+
+        let animations = [
+          this["#main"].animate(
+            { height: [`${startBBox.height}px`, `${endBBox.height}px`]},
+            { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+          ),
+          this["#arrow-svg"].animate(
+            { transform: ["rotate(0deg)", "rotate(90deg)"] },
+            { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+          )
+        ];
+
+        this.#currentAnimations = animations;
+        await Promise.all(animations.map(animation => animation.finished));
+
+        if (this.#currentAnimations === animations) {
           this.removeAttribute("animating");
-          this.expanded = true;
-        }
-        else if (animate === true) {
-          let startBBox = this["#main"].getBoundingClientRect();
-
-          this.#clearCurrentAnimations();
-          this.removeAttribute("animating");
-          this.expanded = true;
-
-          let endBBox = this["#main"].getBoundingClientRect();
-          this.setAttribute("animating", "");
-
-          let animations = [
-            this["#main"].animate(
-              { height: [`${startBBox.height}px`, `${endBBox.height}px`]},
-              { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-            ),
-            this["#arrow-svg"].animate(
-              { transform: ["rotate(0deg)", "rotate(90deg)"] },
-              { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-            )
-          ];
-
-          this.#currentAnimations = animations;
-          await Promise.all(animations.map(animation => animation.finished));
-
-          if (this.#currentAnimations === animations) {
-            this.removeAttribute("animating");
-          }
         }
       }
-
-      resolve();
-    });
+    }
   }
 
   /**
@@ -302,46 +298,42 @@ export default class XNavItemElement extends HTMLElement {
    * @method
    * @type {(animate?: boolean) => Promise<void>}
    */
-  collapse(animate = true) {
-    return new Promise(async (resolve) => {
-      if (this.expanded === true) {
-        if (animate === false) {
-          this.#clearCurrentAnimations();
+  async collapse(animate = true) {
+    if (this.expanded === true) {
+      if (animate === false) {
+        this.#clearCurrentAnimations();
+        this.removeAttribute("animating");
+        this.expanded = false;
+      }
+      else if (animate === true) {
+        let startBBox = this["#main"].getBoundingClientRect();
+
+        this.#clearCurrentAnimations();
+        this.removeAttribute("animating");
+        this.expanded = false;
+
+        let endBBox = this["#main"].getBoundingClientRect();
+        this.setAttribute("animating", "");
+
+        let animations = [
+          this["#main"].animate(
+            { height: [`${startBBox.height}px`, `${endBBox.height}px`]},
+            { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+          ),
+          this["#arrow-svg"].animate(
+            { transform: ["rotate(90deg)", "rotate(0deg)"] },
+            { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
+          )
+        ];
+
+        this.#currentAnimations = animations;
+        await Promise.all(animations.map(animation => animation.finished));
+
+        if (this.#currentAnimations === animations) {
           this.removeAttribute("animating");
-          this.expanded = false;
-        }
-        else if (animate === true) {
-          let startBBox = this["#main"].getBoundingClientRect();
-
-          this.#clearCurrentAnimations();
-          this.removeAttribute("animating");
-          this.expanded = false;
-
-          let endBBox = this["#main"].getBoundingClientRect();
-          this.setAttribute("animating", "");
-
-          let animations = [
-            this["#main"].animate(
-              { height: [`${startBBox.height}px`, `${endBBox.height}px`]},
-              { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-            ),
-            this["#arrow-svg"].animate(
-              { transform: ["rotate(90deg)", "rotate(0deg)"] },
-              { duration: 200, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }
-            )
-          ];
-
-          this.#currentAnimations = animations;
-          await Promise.all(animations.map(animation => animation.finished));
-
-          if (this.#currentAnimations === animations) {
-            this.removeAttribute("animating");
-          }
         }
       }
-
-      resolve();
-    });
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

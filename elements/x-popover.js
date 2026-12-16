@@ -200,60 +200,56 @@ export default class XPopoverElement extends HTMLElement {
    * @method
    * @type {(DOMPoint || DOMRect || Element) => Promise<void>}
    */
-  open(context, animate = true) {
-    return new Promise( async (resolve) => {
-      this.#context = context;
+  async open(context, animate = true) {
+    this.#context = context;
 
-      if (this.opened === false) {
-        let openedTime = Date.now();
+    if (this.opened === false) {
+      let openedTime = Date.now();
 
-        if (this.modal) {
-          this["#backdrop"].show(false);
-        }
-
-        this.setAttribute("opened", "");
-        this.#popoverResizeObserver.observe(this);
-        window.addEventListener("resize", this.#windowResizeListener = () => this.#onResize());
-        Xel.addEventListener("themechange", this.#themeChangeListener = () => this.#updateArrowStyle());
-
-        // Dispatch the "open" event before actually showing the popover as user might want to update its content
-        // in the event listener.
-        this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
-        await nextTick();
-
-        this.#updateArrowStyle();
-        this.#updatePosition(context);
-
-        this.#scrollableAncestor = getClosestScrollableAncestor(this);
-
-        if (this.#scrollableAncestor) {
-          this.#scrollableAncestor.addEventListener("scroll", this.#ancestorScrollListener = () => {
-            // In some edge cases opening a popover might scroll the ancestor, so we take into account only the
-            // scroll events that were fired at least 100ms later
-            if (Date.now() - openedTime > 100) {
-              this.close();
-            }
-          }, {once: true});
-        }
-
-        if (animate) {
-          let transition = getComputedStyle(this).getPropertyValue("--open-transition");
-          let [property, duration, easing] = parseTransistion(transition);
-
-          if (property === "transform") {
-            await this.animate(
-              {
-                transform: ["scale(1, 0)", "scale(1, 1)"],
-                transformOrigin: ["0 0", "0 0"]
-              },
-              { duration, easing }
-            ).finished;
-          }
-        }
+      if (this.modal) {
+        this["#backdrop"].show(false);
       }
 
-      resolve();
-    });
+      this.setAttribute("opened", "");
+      this.#popoverResizeObserver.observe(this);
+      window.addEventListener("resize", this.#windowResizeListener = () => this.#onResize());
+      Xel.addEventListener("themechange", this.#themeChangeListener = () => this.#updateArrowStyle());
+
+      // Dispatch the "open" event before actually showing the popover as user might want to update its content
+      // in the event listener.
+      this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
+      await nextTick();
+
+      this.#updateArrowStyle();
+      this.#updatePosition(context);
+
+      this.#scrollableAncestor = getClosestScrollableAncestor(this);
+
+      if (this.#scrollableAncestor) {
+        this.#scrollableAncestor.addEventListener("scroll", this.#ancestorScrollListener = () => {
+          // In some edge cases opening a popover might scroll the ancestor, so we take into account only the
+          // scroll events that were fired at least 100ms later
+          if (Date.now() - openedTime > 100) {
+            this.close();
+          }
+        }, {once: true});
+      }
+
+      if (animate) {
+        let transition = getComputedStyle(this).getPropertyValue("--open-transition");
+        let [property, duration, easing] = parseTransistion(transition);
+
+        if (property === "transform") {
+          await this.animate(
+            {
+              transform: ["scale(1, 0)", "scale(1, 1)"],
+              transformOrigin: ["0 0", "0 0"]
+            },
+            { duration, easing }
+          ).finished;
+        }
+      }
+    }
   }
 
   /**
@@ -263,33 +259,29 @@ export default class XPopoverElement extends HTMLElement {
    * @method
    * @type {(boolean) => Promise}
    */
-  close(animate = true) {
-    return new Promise(async (resolve) => {
-      if (this.opened === true) {
-        this.removeAttribute("opened");
-        this.#popoverResizeObserver.disconnect();
-        window.removeEventListener("resize", this.#windowResizeListener);
-        Xel.removeEventListener("themechange", this.#themeChangeListener);
-        this["#backdrop"].hide();
-        this.dispatchEvent(new CustomEvent("close", {bubbles: true, detail: this}));
-        this.#scrollableAncestor.removeEventListener("scroll", this.#ancestorScrollListener);
+  async close(animate = true) {
+    if (this.opened === true) {
+      this.removeAttribute("opened");
+      this.#popoverResizeObserver.disconnect();
+      window.removeEventListener("resize", this.#windowResizeListener);
+      Xel.removeEventListener("themechange", this.#themeChangeListener);
+      this["#backdrop"].hide();
+      this.dispatchEvent(new CustomEvent("close", {bubbles: true, detail: this}));
+      this.#scrollableAncestor.removeEventListener("scroll", this.#ancestorScrollListener);
 
-        if (animate) {
-          let transition = getComputedStyle(this).getPropertyValue("--close-transition");
-          let [property, duration, easing] = parseTransistion(transition);
+      if (animate) {
+        let transition = getComputedStyle(this).getPropertyValue("--close-transition");
+        let [property, duration, easing] = parseTransistion(transition);
 
-          this.setAttribute("animating", "");
+        this.setAttribute("animating", "");
 
-          if (property === "opacity") {
-            await this.animate({ opacity: ["1", "0"] }, { duration, easing }).finished;
-          }
-
-          this.removeAttribute("animating");
+        if (property === "opacity") {
+          await this.animate({ opacity: ["1", "0"] }, { duration, easing }).finished;
         }
-      }
 
-      resolve();
-    });
+        this.removeAttribute("animating");
+      }
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

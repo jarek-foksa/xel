@@ -139,103 +139,99 @@ export default class XMenuElement extends HTMLElement {
    * @method
    * @type {(underElement: HTMLElement, overElement: HTMLElement) => Promise<void>}
    */
-  openOverElement(underElement, overElement) {
-    return new Promise( async (resolve) => {
-      let items = this.querySelectorAll(":scope > x-menuitem");
+  async openOverElement(underElement, overElement) {
+    let items = this.querySelectorAll(":scope > x-menuitem");
 
-      if (items.length > 0) {
-        this.#expandWhenScrolled = true;
-        this.#openedTimestamp = getTimeStamp();
-        this.#resetInlineStyles();
-        this.setAttribute("opened", "");
+    if (items.length > 0) {
+      this.#expandWhenScrolled = true;
+      this.#openedTimestamp = getTimeStamp();
+      this.#resetInlineStyles();
+      this.setAttribute("opened", "");
 
-        let menuItem = [...items].find((item) => item.contains(overElement)) || items[0];
-        let menuBounds = this.getBoundingClientRect();
-        let underElementBounds = underElement.getBoundingClientRect();
-        let overElementBounds = overElement.getBoundingClientRect();
+      let menuItem = [...items].find((item) => item.contains(overElement)) || items[0];
+      let menuBounds = this.getBoundingClientRect();
+      let underElementBounds = underElement.getBoundingClientRect();
+      let overElementBounds = overElement.getBoundingClientRect();
 
-        let extraLeft = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
-        let extraTop = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+      let extraLeft = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+      let extraTop = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
 
-        menuItem.focus();
+      menuItem.focus();
 
-        // Determine extraLeft and extraTop which represent the extra offset when the menu is inside another
-        // fixed-positioned element such as a popover.
-        {
-          if (menuBounds.top !== 0 || menuBounds.left !== 0) {
-            extraLeft = -menuBounds.left;
-            extraTop = -menuBounds.top;
-          }
+      // Determine extraLeft and extraTop which represent the extra offset when the menu is inside another
+      // fixed-positioned element such as a popover.
+      {
+        if (menuBounds.top !== 0 || menuBounds.left !== 0) {
+          extraLeft = -menuBounds.left;
+          extraTop = -menuBounds.top;
         }
-
-        // Position the menu so that the underElement is directly above the overLabel
-        {
-          this.style.left = (underElementBounds.x - (overElementBounds.x - menuBounds.x) + extraLeft) + "px";
-          this.style.top = (underElementBounds.y - (overElementBounds.y - menuBounds.y) + extraTop) + "px";
-          menuBounds = this.getBoundingClientRect();
-        }
-
-        // Move the menu right if it overflows the left client bound
-        {
-          if (menuBounds.left < WINDOW_PADDING) {
-            this.style.left = (WINDOW_PADDING + extraLeft) + "px";
-            menuBounds = this.getBoundingClientRect();
-          }
-        }
-
-        // Reduce the menu height if it overflows the top client bound
-        {
-          let overflowTop = WINDOW_PADDING - menuBounds.top;
-
-          if (overflowTop > 0) {
-            this.style.height = (menuBounds.bottom - WINDOW_PADDING) + "px";
-            this.style.top = (WINDOW_PADDING + extraTop) + "px";
-            this.scrollTop = 9999;
-            menuBounds = this.getBoundingClientRect();
-          }
-        }
-
-        // Reduce menu height if it overflows the bottom client bound
-        // Reduce menu width if it overflows the right client bound
-        {
-          if (menuBounds.bottom + WINDOW_PADDING > window.innerHeight) {
-            let overflow = menuBounds.bottom - window.innerHeight;
-            let height = menuBounds.height - overflow - WINDOW_PADDING;
-            this.style.height = height + "px";
-          }
-
-          if (menuBounds.right + WINDOW_PADDING > window.innerWidth) {
-            let overflow = menuBounds.right - window.innerWidth;
-            let width = menuBounds.width - overflow - WINDOW_PADDING;
-            this.style.width = `${width}px`;
-          }
-        }
-
-        // Animate the menu block
-        {
-          let transition = getComputedStyle(this).getPropertyValue("--open-transition");
-          let [property, duration, easing] = parseTransistion(transition);
-
-          if (property === "transform") {
-            let blockBounds = this.getBoundingClientRect();
-            let originY = underElementBounds.y + underElementBounds.height/2 - blockBounds.top;
-
-            await this.animate(
-              {
-                transform: ["scaleY(0)", "scaleY(1)"],
-                transformOrigin: [`0 ${originY}px`, `0 ${originY}px`]
-              },
-              { duration, easing }
-            ).finished;
-          }
-        }
-
-        this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
-        this.#extraTop = extraTop;
       }
 
-      resolve();
-    });
+      // Position the menu so that the underElement is directly above the overLabel
+      {
+        this.style.left = (underElementBounds.x - (overElementBounds.x - menuBounds.x) + extraLeft) + "px";
+        this.style.top = (underElementBounds.y - (overElementBounds.y - menuBounds.y) + extraTop) + "px";
+        menuBounds = this.getBoundingClientRect();
+      }
+
+      // Move the menu right if it overflows the left client bound
+      {
+        if (menuBounds.left < WINDOW_PADDING) {
+          this.style.left = (WINDOW_PADDING + extraLeft) + "px";
+          menuBounds = this.getBoundingClientRect();
+        }
+      }
+
+      // Reduce the menu height if it overflows the top client bound
+      {
+        let overflowTop = WINDOW_PADDING - menuBounds.top;
+
+        if (overflowTop > 0) {
+          this.style.height = (menuBounds.bottom - WINDOW_PADDING) + "px";
+          this.style.top = (WINDOW_PADDING + extraTop) + "px";
+          this.scrollTop = 9999;
+          menuBounds = this.getBoundingClientRect();
+        }
+      }
+
+      // Reduce menu height if it overflows the bottom client bound
+      // Reduce menu width if it overflows the right client bound
+      {
+        if (menuBounds.bottom + WINDOW_PADDING > window.innerHeight) {
+          let overflow = menuBounds.bottom - window.innerHeight;
+          let height = menuBounds.height - overflow - WINDOW_PADDING;
+          this.style.height = height + "px";
+        }
+
+        if (menuBounds.right + WINDOW_PADDING > window.innerWidth) {
+          let overflow = menuBounds.right - window.innerWidth;
+          let width = menuBounds.width - overflow - WINDOW_PADDING;
+          this.style.width = `${width}px`;
+        }
+      }
+
+      // Animate the menu block
+      {
+        let transition = getComputedStyle(this).getPropertyValue("--open-transition");
+        let [property, duration, easing] = parseTransistion(transition);
+
+        if (property === "transform") {
+          let blockBounds = this.getBoundingClientRect();
+          let originY = underElementBounds.y + underElementBounds.height/2 - blockBounds.top;
+
+          await this.animate(
+            {
+              transform: ["scaleY(0)", "scaleY(1)"],
+              transformOrigin: [`0 ${originY}px`, `0 ${originY}px`]
+            },
+            { duration, easing }
+          ).finished;
+        }
+      }
+
+      this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
+      this.#extraTop = extraTop;
+    }
   }
 
   /**
@@ -245,31 +241,27 @@ export default class XMenuElement extends HTMLElement {
    * @method
    * @type {(underLabel: XLabelElement) => Promise<void>}
    */
-  openOverLabel(underLabel) {
-    return new Promise( async (resolve) => {
-      let items = this.querySelectorAll(":scope > x-menuitem");
+  async openOverLabel(underLabel) {
+    let items = this.querySelectorAll(":scope > x-menuitem");
 
-      if (items.length > 0) {
-        this.#resetInlineStyles();
-        this.setAttribute("opened", "");
-        this.#expandWhenScrolled = true;
-        this.#openedTimestamp = getTimeStamp();
+    if (items.length > 0) {
+      this.#resetInlineStyles();
+      this.setAttribute("opened", "");
+      this.#expandWhenScrolled = true;
+      this.#openedTimestamp = getTimeStamp();
 
-        let item = [...items].find((item) => {
-          let itemLabel = item.querySelector("x-label");
-          return (itemLabel && itemLabel.textContent === underLabel.textContent) ? true : false;
-        });
+      let item = [...items].find((item) => {
+        let itemLabel = item.querySelector("x-label");
+        return (itemLabel && itemLabel.textContent === underLabel.textContent) ? true : false;
+      });
 
-        if (!item) {
-          item = items[0];
-        }
-
-        let overLabel = item.querySelector("x-label");
-        await this.openOverElement(underLabel, overLabel);
+      if (!item) {
+        item = items[0];
       }
 
-      resolve();
-    });
+      let overLabel = item.querySelector("x-label");
+      await this.openOverElement(underLabel, overLabel);
+    }
   }
 
   /**
@@ -279,224 +271,221 @@ export default class XMenuElement extends HTMLElement {
    * @method
    * @type {(element: HTMLElement, direction?: "horizontal" | "vertical", elementWhitespace?: number) => Promise<void>}
    */
-  openNextToElement(element, direction = "horizontal", elementWhitespace = 0) {
-    return new Promise(async (resolve) => {
-      this.#expandWhenScrolled = false;
-      this.#openedTimestamp = getTimeStamp();
+  async openNextToElement(element, direction = "horizontal", elementWhitespace = 0) {
+    this.#expandWhenScrolled = false;
+    this.#openedTimestamp = getTimeStamp();
 
-      this.#resetInlineStyles();
-      this.setAttribute("opened", "");
-      this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
+    this.#resetInlineStyles();
+    this.setAttribute("opened", "");
+    this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
 
-      if (element.localName === "x-menuitem") {
-        element.setAttribute("expanded", "");
+    if (element.localName === "x-menuitem") {
+      element.setAttribute("expanded", "");
+    }
+
+    let align = getComputedStyle(this).getPropertyValue("--align").trim();
+    let elementBounds = element.getBoundingClientRect();
+    let menuBounds = this.getBoundingClientRect();
+    let extraLeft = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+    let extraTop = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+
+    // Determine extraLeft and extraTop which represent the extra offset when the menu is inside another
+    // fixed-positioned element such as a popover.
+    {
+      if (menuBounds.top !== 0 || menuBounds.left !== 0) {
+        extraLeft = -menuBounds.left;
+        extraTop = -menuBounds.top;
       }
+    }
 
-      let align = getComputedStyle(this).getPropertyValue("--align").trim();
-      let elementBounds = element.getBoundingClientRect();
-      let menuBounds = this.getBoundingClientRect();
-      let extraLeft = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
-      let extraTop = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+    if (direction === "horizontal") {
+      this.style.top = (elementBounds.top + extraTop) + "px";
+      this.style.left = (elementBounds.left + elementBounds.width + elementWhitespace + extraLeft) + "px";
 
-      // Determine extraLeft and extraTop which represent the extra offset when the menu is inside another
-      // fixed-positioned element such as a popover.
+      let side = "right";
+
+      // Reduce menu size if it does not fit on screen
       {
-        if (menuBounds.top !== 0 || menuBounds.left !== 0) {
-          extraLeft = -menuBounds.left;
-          extraTop = -menuBounds.top;
+        let menuBounds = this.getBoundingClientRect();
+
+        if (menuBounds.width > window.innerWidth - 10) {
+          this.style.width = (window.innerWidth - 10) + "px";
+        }
+
+        if (menuBounds.height > window.innerHeight - 10) {
+          this.style.height = (window.innerHeight - 10) + "px";
         }
       }
 
-      if (direction === "horizontal") {
-        this.style.top = (elementBounds.top + extraTop) + "px";
-        this.style.left = (elementBounds.left + elementBounds.width + elementWhitespace + extraLeft) + "px";
+      // Move the menu horizontally if it overflows the right screen edge
+      {
+        let menuBounds = this.getBoundingClientRect();
 
-        let side = "right";
+        if (menuBounds.left + menuBounds.width + WINDOW_PADDING > window.innerWidth) {
+          // Move menu to the left side of the element if there is enough space to fit it in
+          if (elementBounds.left > menuBounds.width + WINDOW_PADDING) {
+            this.style.left = (elementBounds.left - menuBounds.width + extraLeft) + "px";
+            side = "left";
+          }
+          // ... otherwise move menu to the screen edge
+          else {
+            // Move menu to the left screen edge
+            if (elementBounds.left > window.innerWidth - (elementBounds.left + elementBounds.width)) {
+              this.style.left = (WINDOW_PADDING + extraLeft) + "px";
+              side = "left";
+            }
+            // Move menu to the right screen edge
+            else {
+              this.style.left = (window.innerWidth - menuBounds.width - WINDOW_PADDING + extraLeft) + "px";
+              side = "right";
+            }
+          }
+        }
+      }
 
-        // Reduce menu size if it does not fit on screen
+      // Move the menu vertically it overflows the bottom screen edge
+      {
+        let menuBounds = this.getBoundingClientRect();
+
+        if (menuBounds.top + menuBounds.height + WINDOW_PADDING > window.innerHeight) {
+          let bottomOverflow = (menuBounds.top + menuBounds.height + WINDOW_PADDING) - window.innerHeight;
+          this.style.top = (menuBounds.top - bottomOverflow + extraTop) + "px";
+        }
+      }
+
+      // Animate the menu
+      {
+        let transition = getComputedStyle(this).getPropertyValue("--open-transition");
+        let [property, duration, easing] = parseTransistion(transition);
+
+        if (property === "transform") {
+          await this.animate(
+            {
+              transform: ["scale(0, 0)", "scale(1, 1)"],
+              transformOrigin: [side === "left" ? "100% 0" : "0 0", side === "left" ? "100% 0" : "0 0"]
+            },
+            { duration, easing }
+          ).finished;
+        }
+      }
+    }
+
+    else if (direction === "vertical") {
+      this.style.top = (elementBounds.top + elementBounds.height + elementWhitespace + extraTop) + "px";
+      this.style.left = "0px";
+
+      let side = "bottom";
+
+      // Reduce menu size if it does not fit on screen
+      {
+        let menuBounds = this.getBoundingClientRect();
+
+        if (menuBounds.width > window.innerWidth - 10) {
+          this.style.width = (window.innerWidth - 10) + "px";
+        }
+
+        if (menuBounds.height > window.innerHeight - 10) {
+          this.style.height = (window.innerHeight - 10) + "px";
+        }
+      }
+
+      if (element.parentElement && element.parentElement.localName === "x-menubar") {
+        let menuBounds = this.getBoundingClientRect();
+
+        // Reduce menu height if it overflows bottom screen edge
+        if (menuBounds.top + menuBounds.height + WINDOW_PADDING > window.innerHeight) {
+          this.style.height = (window.innerHeight - (elementBounds.top + elementBounds.height) - 10) + "px";
+        }
+      }
+      else {
+        // Move the menu vertically if it overflows the bottom screen edge
         {
           let menuBounds = this.getBoundingClientRect();
 
-          if (menuBounds.width > window.innerWidth - 10) {
-            this.style.width = (window.innerWidth - 10) + "px";
-          }
-
-          if (menuBounds.height > window.innerHeight - 10) {
-            this.style.height = (window.innerHeight - 10) + "px";
+          if (menuBounds.top + menuBounds.height + WINDOW_PADDING > window.innerHeight) {
+            // Move menu to the top side of the element if there is enough space to fit it in
+            if (elementBounds.top > menuBounds.height + WINDOW_PADDING) {
+              this.style.top = (elementBounds.top - menuBounds.height - elementWhitespace + extraTop) + "px";
+              side = "top";
+            }
+            // ... otherwise move menu to the screen edge
+            else {
+              // Move menu to the top screen edge
+              if (elementBounds.top > window.innerHeight - (elementBounds.top + elementBounds.height)) {
+                this.style.top = (WINDOW_PADDING + extraTop) + "px";
+                side = "top";
+              }
+              // Move menu to the bottom screen edge
+              else {
+                this.style.top = (window.innerHeight - menuBounds.height - WINDOW_PADDING + extraTop) + "px";
+                side = "bottom";
+              }
+            }
           }
         }
+      }
 
-        // Move the menu horizontally if it overflows the right screen edge
+      if (align === "start") {
+        this.style.left = (elementBounds.left + extraLeft) + "px";
+
+        // Float the menu to the right element edge if the menu overflows right screen edge
         {
           let menuBounds = this.getBoundingClientRect();
 
           if (menuBounds.left + menuBounds.width + WINDOW_PADDING > window.innerWidth) {
-            // Move menu to the left side of the element if there is enough space to fit it in
-            if (elementBounds.left > menuBounds.width + WINDOW_PADDING) {
-              this.style.left = (elementBounds.left - menuBounds.width + extraLeft) + "px";
-              side = "left";
-            }
-            // ... otherwise move menu to the screen edge
-            else {
-              // Move menu to the left screen edge
-              if (elementBounds.left > window.innerWidth - (elementBounds.left + elementBounds.width)) {
-                this.style.left = (WINDOW_PADDING + extraLeft) + "px";
-                side = "left";
-              }
-              // Move menu to the right screen edge
-              else {
-                this.style.left = (window.innerWidth - menuBounds.width - WINDOW_PADDING + extraLeft) + "px";
-                side = "right";
-              }
-            }
+            this.style.left = (elementBounds.left + elementBounds.width - menuBounds.width + extraLeft) + "px";
           }
         }
 
-        // Move the menu vertically it overflows the bottom screen edge
+        // Float the menu to the left screen edge if it overflows the left screen edge
         {
           let menuBounds = this.getBoundingClientRect();
 
-          if (menuBounds.top + menuBounds.height + WINDOW_PADDING > window.innerHeight) {
-            let bottomOverflow = (menuBounds.top + menuBounds.height + WINDOW_PADDING) - window.innerHeight;
-            this.style.top = (menuBounds.top - bottomOverflow + extraTop) + "px";
+          if (menuBounds.left < WINDOW_PADDING) {
+            this.style.left = (WINDOW_PADDING + extraLeft) + "px";
+          }
+        }
+      }
+      else if (align === "end") {
+        this.style.left = (elementBounds.left + elementBounds.width - menuBounds.width + extraLeft) + "px";
+
+        // Float the menu to the left element edge if the menu overflows left screen edge
+        {
+          let menuBounds = this.getBoundingClientRect();
+
+          if (menuBounds.left < WINDOW_PADDING) {
+            this.style.left = (elementBounds.left + extraLeft) + "px";
           }
         }
 
-        // Animate the menu
+        // Float the menu to the right screen edge if it overflows the right screen edge
         {
-          let transition = getComputedStyle(this).getPropertyValue("--open-transition");
-          let [property, duration, easing] = parseTransistion(transition);
+          let menuBounds = this.getBoundingClientRect();
 
-          if (property === "transform") {
-            await this.animate(
-              {
-                transform: ["scale(0, 0)", "scale(1, 1)"],
-                transformOrigin: [side === "left" ? "100% 0" : "0 0", side === "left" ? "100% 0" : "0 0"]
-              },
-              { duration, easing }
-            ).finished;
+          if (menuBounds.left + menuBounds.width + WINDOW_PADDING > window.innerWidth) {
+            this.style.left = (window.innerWidth - WINDOW_PADDING + extraLeft) + "px";
           }
         }
       }
 
-      else if (direction === "vertical") {
-        this.style.top = (elementBounds.top + elementBounds.height + elementWhitespace + extraTop) + "px";
-        this.style.left = "0px";
+      // Animate the menu
+      {
+        let transition = getComputedStyle(this).getPropertyValue("--open-transition");
+        let [property, duration, easing] = parseTransistion(transition);
 
-        let side = "bottom";
-
-        // Reduce menu size if it does not fit on screen
-        {
-          let menuBounds = this.getBoundingClientRect();
-
-          if (menuBounds.width > window.innerWidth - 10) {
-            this.style.width = (window.innerWidth - 10) + "px";
-          }
-
-          if (menuBounds.height > window.innerHeight - 10) {
-            this.style.height = (window.innerHeight - 10) + "px";
-          }
-        }
-
-        if (element.parentElement && element.parentElement.localName === "x-menubar") {
-          let menuBounds = this.getBoundingClientRect();
-
-          // Reduce menu height if it overflows bottom screen edge
-          if (menuBounds.top + menuBounds.height + WINDOW_PADDING > window.innerHeight) {
-            this.style.height = (window.innerHeight - (elementBounds.top + elementBounds.height) - 10) + "px";
-          }
-        }
-        else {
-          // Move the menu vertically if it overflows the bottom screen edge
-          {
-            let menuBounds = this.getBoundingClientRect();
-
-            if (menuBounds.top + menuBounds.height + WINDOW_PADDING > window.innerHeight) {
-              // Move menu to the top side of the element if there is enough space to fit it in
-              if (elementBounds.top > menuBounds.height + WINDOW_PADDING) {
-                this.style.top = (elementBounds.top - menuBounds.height - elementWhitespace + extraTop) + "px";
-                side = "top";
-              }
-              // ... otherwise move menu to the screen edge
-              else {
-                // Move menu to the top screen edge
-                if (elementBounds.top > window.innerHeight - (elementBounds.top + elementBounds.height)) {
-                  this.style.top = (WINDOW_PADDING + extraTop) + "px";
-                  side = "top";
-                }
-                // Move menu to the bottom screen edge
-                else {
-                  this.style.top = (window.innerHeight - menuBounds.height - WINDOW_PADDING + extraTop) + "px";
-                  side = "bottom";
-                }
-              }
-            }
-          }
-        }
-
-        if (align === "start") {
-          this.style.left = (elementBounds.left + extraLeft) + "px";
-
-          // Float the menu to the right element edge if the menu overflows right screen edge
-          {
-            let menuBounds = this.getBoundingClientRect();
-
-            if (menuBounds.left + menuBounds.width + WINDOW_PADDING > window.innerWidth) {
-              this.style.left = (elementBounds.left + elementBounds.width - menuBounds.width + extraLeft) + "px";
-            }
-          }
-
-          // Float the menu to the left screen edge if it overflows the left screen edge
-          {
-            let menuBounds = this.getBoundingClientRect();
-
-            if (menuBounds.left < WINDOW_PADDING) {
-              this.style.left = (WINDOW_PADDING + extraLeft) + "px";
-            }
-          }
-        }
-        else if (align === "end") {
-          this.style.left = (elementBounds.left + elementBounds.width - menuBounds.width + extraLeft) + "px";
-
-          // Float the menu to the left element edge if the menu overflows left screen edge
-          {
-            let menuBounds = this.getBoundingClientRect();
-
-            if (menuBounds.left < WINDOW_PADDING) {
-              this.style.left = (elementBounds.left + extraLeft) + "px";
-            }
-          }
-
-          // Float the menu to the right screen edge if it overflows the right screen edge
-          {
-            let menuBounds = this.getBoundingClientRect();
-
-            if (menuBounds.left + menuBounds.width + WINDOW_PADDING > window.innerWidth) {
-              this.style.left = (window.innerWidth - WINDOW_PADDING + extraLeft) + "px";
-            }
-          }
-        }
-
-        // Animate the menu
-        {
-          let transition = getComputedStyle(this).getPropertyValue("--open-transition");
-          let [property, duration, easing] = parseTransistion(transition);
-
-          if (property === "transform") {
-            await this.animate(
-              {
-                transform: ["scale(1, 0)", "scale(1, 1)"],
-                transformOrigin: [side === "top" ? "0 100%" : "0 0", side === "top" ? "0 100%" : "0 0"]
-              },
-              { duration, easing }
-            ).finished;
-          }
+        if (property === "transform") {
+          await this.animate(
+            {
+              transform: ["scale(1, 0)", "scale(1, 1)"],
+              transformOrigin: [side === "top" ? "0 100%" : "0 0", side === "top" ? "0 100%" : "0 0"]
+            },
+            { duration, easing }
+          ).finished;
         }
       }
+    }
 
-      this.#extraTop = extraTop;
-      resolve();
-    });
+    this.#extraTop = extraTop;
   }
 
   /**
@@ -506,88 +495,85 @@ export default class XMenuElement extends HTMLElement {
    * @method
    * @type {(left: number, top: number) => Promise<void>}
    */
-  openAtPoint(left, top) {
-    return new Promise( async (resolve) => {
-      this.#expandWhenScrolled = false;
-      this.#openedTimestamp = getTimeStamp();
+  async openAtPoint(left, top) {
+    this.#expandWhenScrolled = false;
+    this.#openedTimestamp = getTimeStamp();
 
-      this.#resetInlineStyles();
-      this.setAttribute("opened", "");
-      this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
+    this.#resetInlineStyles();
+    this.setAttribute("opened", "");
+    this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
 
-      let extraLeft = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
-      let extraTop = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+    let extraLeft = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
+    let extraTop = 0; // Extra offset needed when menu has fixed-positioned ancestor(s)
 
-      // Menu might contain translatable messages which are fetched asynchronously. In order to get the correct
-      // menu bounds we have to wait until the messages are ready.
-      {
-        let messageElements = [...this.querySelectorAll(":scope > x-menuitem > x-label > x-message")];
-        messageElements = messageElements.filter($0 => $0.textContent.length === 0);
-        await Promise.all(messageElements.map($0 => $0.whenReady));
+    // Menu might contain translatable messages which are fetched asynchronously. In order to get the correct
+    // menu bounds we have to wait until the messages are ready.
+    {
+      let messageElements = [...this.querySelectorAll(":scope > x-menuitem > x-label > x-message")];
+      messageElements = messageElements.filter($0 => $0.textContent.length === 0);
+      await Promise.all(messageElements.map($0 => $0.whenReady));
+    }
+
+    let menuBounds = this.getBoundingClientRect();
+
+    // Determine extraLeft and extraTop which represent the extra offset when the menu is inside another
+    // fixed-positioned element such as a popover.
+    {
+      if (menuBounds.top !== 0 || menuBounds.left !== 0) {
+        extraLeft = -menuBounds.left;
+        extraTop = -menuBounds.top;
       }
+    }
 
-      let menuBounds = this.getBoundingClientRect();
+    // Position the menu at given point
+    {
+      this.style.left = (left + extraLeft) + "px";
+      this.style.top = (top + extraTop) + "px";
+      menuBounds = this.getBoundingClientRect();
+    }
 
-      // Determine extraLeft and extraTop which represent the extra offset when the menu is inside another
-      // fixed-positioned element such as a popover.
-      {
-        if (menuBounds.top !== 0 || menuBounds.left !== 0) {
-          extraLeft = -menuBounds.left;
-          extraTop = -menuBounds.top;
-        }
-      }
+    // If menu overflows right screen border then move it to the opposite side
+    if (menuBounds.right + WINDOW_PADDING > window.innerWidth) {
+      left = left - menuBounds.width;
+      this.style.left = (left + extraLeft) + "px";
+      menuBounds = this.getBoundingClientRect();
+    }
 
-      // Position the menu at given point
-      {
-        this.style.left = (left + extraLeft) + "px";
+    // If menu overflows bottom screen border then move it up
+    if (menuBounds.bottom + WINDOW_PADDING > window.innerHeight) {
+      top = top + window.innerHeight - (menuBounds.top + menuBounds.height) - WINDOW_PADDING;
+      this.style.top = (top + extraTop) + "px";
+      menuBounds = this.getBoundingClientRect();
+
+      // If menu now overflows top screen border then make it stretch to the whole available vertical space
+
+      if (menuBounds.top < WINDOW_PADDING) {
+        top = WINDOW_PADDING;
         this.style.top = (top + extraTop) + "px";
-        menuBounds = this.getBoundingClientRect();
+        this.style.height = (window.innerHeight - WINDOW_PADDING - WINDOW_PADDING) + "px";
       }
+    }
 
-      // If menu overflows right screen border then move it to the opposite side
-      if (menuBounds.right + WINDOW_PADDING > window.innerWidth) {
-        left = left - menuBounds.width;
-        this.style.left = (left + extraLeft) + "px";
-        menuBounds = this.getBoundingClientRect();
+    // Animate the menu
+    {
+      let transition = getComputedStyle(this).getPropertyValue("--open-transition");
+      let [property] = parseTransistion(transition);
+
+      if (property === "transform") {
+        await this.animate(
+          {
+            transform: ["scale(0)", "scale(1)"],
+            transformOrigin: ["0 0", "0 0"]
+          },
+          {
+            duration: 80,
+            easing: "cubic-bezier(0.4, 0.0, 0.2, 1)"
+          }
+        ).finished;
       }
+    }
 
-      // If menu overflows bottom screen border then move it up
-      if (menuBounds.bottom + WINDOW_PADDING > window.innerHeight) {
-        top = top + window.innerHeight - (menuBounds.top + menuBounds.height) - WINDOW_PADDING;
-        this.style.top = (top + extraTop) + "px";
-        menuBounds = this.getBoundingClientRect();
-
-        // If menu now overflows top screen border then make it stretch to the whole available vertical space
-
-        if (menuBounds.top < WINDOW_PADDING) {
-          top = WINDOW_PADDING;
-          this.style.top = (top + extraTop) + "px";
-          this.style.height = (window.innerHeight - WINDOW_PADDING - WINDOW_PADDING) + "px";
-        }
-      }
-
-      // Animate the menu
-      {
-        let transition = getComputedStyle(this).getPropertyValue("--open-transition");
-        let [property] = parseTransistion(transition);
-
-        if (property === "transform") {
-          await this.animate(
-            {
-              transform: ["scale(0)", "scale(1)"],
-              transformOrigin: ["0 0", "0 0"]
-            },
-            {
-              duration: 80,
-              easing: "cubic-bezier(0.4, 0.0, 0.2, 1)"
-            }
-          ).finished;
-        }
-      }
-
-      this.#extraTop = extraTop;
-      resolve();
-    });
+    this.#extraTop = extraTop;
   }
 
   /**
@@ -597,42 +583,38 @@ export default class XMenuElement extends HTMLElement {
    * @method
    * @type {(animate?: boolean) => Promise<void>}
    */
-  close(animate = true) {
-    return new Promise(async (resolve) => {
-      if (this.opened) {
-        this.removeAttribute("opened");
-        this.dispatchEvent(new CustomEvent("close", {bubbles: true, detail: this}));
+  async close(animate = true) {
+    if (this.opened) {
+      this.removeAttribute("opened");
+      this.dispatchEvent(new CustomEvent("close", {bubbles: true, detail: this}));
 
-        let item = this.closest("x-menuitem");
+      let item = this.closest("x-menuitem");
 
-        if (item) {
-          item.removeAttribute("expanded");
-        }
-
-        if (animate) {
-          this.setAttribute("animating", "");
-
-          let transition = getComputedStyle(this).getPropertyValue("--close-transition");
-          let [property, duration, easing] = parseTransistion(transition);
-
-          if (property === "opacity") {
-            await this.animate({ opacity: ["1", "0"] }, { duration, easing }).finished;
-          }
-
-          this.removeAttribute("animating");
-        }
-
-        for (let item of this.querySelectorAll(":scope > x-menuitem")) {
-          let submenu = item.querySelector("x-menu[opened]");
-
-          if (submenu) {
-            submenu.close();
-          }
-        }
+      if (item) {
+        item.removeAttribute("expanded");
       }
 
-      resolve();
-    });
+      if (animate) {
+        this.setAttribute("animating", "");
+
+        let transition = getComputedStyle(this).getPropertyValue("--close-transition");
+        let [property, duration, easing] = parseTransistion(transition);
+
+        if (property === "opacity") {
+          await this.animate({ opacity: ["1", "0"] }, { duration, easing }).finished;
+        }
+
+        this.removeAttribute("animating");
+      }
+
+      for (let item of this.querySelectorAll(":scope > x-menuitem")) {
+        let submenu = item.querySelector("x-menu[opened]");
+
+        if (submenu) {
+          submenu.close();
+        }
+      }
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

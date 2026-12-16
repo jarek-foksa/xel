@@ -139,121 +139,114 @@ export default class XDrawerElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  open() {
-    return new Promise( async (resolve) => {
-      if (this.isConnected === false) {
-        resolve();
-        return;
-      }
-      if (this.#openAnimation) {
-        await this.#openAnimation.finished;
-      }
-      if (this.#closeAnimation) {
-        await this.#closeAnimation.finished;
-      }
+  async open() {
+    if (this.isConnected === false) {
+      return;
+    }
+    if (this.#openAnimation) {
+      await this.#openAnimation.finished;
+    }
+    if (this.#closeAnimation) {
+      await this.#closeAnimation.finished;
+    }
 
-      this.setAttribute("popover", "manual");
-      this.setAttribute("tabindex", "0");
-      this.setAttribute("position", this.position);
+    this.setAttribute("popover", "manual");
+    this.setAttribute("tabindex", "0");
+    this.setAttribute("position", this.position);
 
-      let computedStyle = getComputedStyle(this);
-      let transitionDuration = Number.parseFloat(computedStyle.getPropertyValue("transition-duration") || "0s") * 1000;
-      let transitionTimingFunction = computedStyle.getPropertyValue("transition-timing-function");
-      let drawerRect = this.getBoundingClientRect();
+    let computedStyle = getComputedStyle(this);
+    let transitionDuration = Number.parseFloat(computedStyle.getPropertyValue("transition-duration") || "0s") * 1000;
+    let transitionTimingFunction = computedStyle.getPropertyValue("transition-timing-function");
+    let drawerRect = this.getBoundingClientRect();
 
-      if (this.position === "left") {
-        this.#openAnimation = this.animate(
-          { transform: [`translateX(-${drawerRect.right}px)`, "translateX(0px)"]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
-      else if (this.position === "right") {
-        this.#openAnimation = this.animate(
-          { transform: [`translateX(${drawerRect.width}px)`, "translateX(0px)"]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
-      else if (this.position === "top") {
-        this.#openAnimation = this.animate(
-          { transform: [`translateY(-${drawerRect.bottom}px)`, "translateY(0px)"]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
-      else if (this.position === "bottom") {
-        this.#openAnimation = this.animate(
-          { transform: [`translateY(${drawerRect.height}px)`, "translateY(0px)"]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
+    if (this.position === "left") {
+      this.#openAnimation = this.animate(
+        { transform: [`translateX(-${drawerRect.right}px)`, "translateX(0px)"]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
+    else if (this.position === "right") {
+      this.#openAnimation = this.animate(
+        { transform: [`translateX(${drawerRect.width}px)`, "translateX(0px)"]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
+    else if (this.position === "top") {
+      this.#openAnimation = this.animate(
+        { transform: [`translateY(-${drawerRect.bottom}px)`, "translateY(0px)"]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
+    else if (this.position === "bottom") {
+      this.#openAnimation = this.animate(
+        { transform: [`translateY(${drawerRect.height}px)`, "translateY(0px)"]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
 
-      window.addEventListener("click", this.#windowClickListener = (event) => {
-        if (this.#openAnimation.playState === "finished" && this.popover) {
-          let popoverRect = this.getBoundingClientRect();
+    window.addEventListener("click", this.#windowClickListener = (event) => {
+      if (this.#openAnimation.playState === "finished" && this.popover) {
+        let popoverRect = this.getBoundingClientRect();
 
-          if (rectContainsPoint(popoverRect, {x: event.clientX, y: event.clientY}) === false) {
-            if (!this.manual) {
-              this.close();
-            }
+        if (rectContainsPoint(popoverRect, {x: event.clientX, y: event.clientY}) === false) {
+          if (!this.manual) {
+            this.close();
           }
         }
-      });
-
-      super.showPopover();
-      resolve();
+      }
     });
+
+    super.showPopover();
   }
 
-  close() {
-    return new Promise( async (resolve) => {
-      if (this.#openAnimation) {
-        await this.#openAnimation.finished;
-      }
-      if (this.#closeAnimation) {
-        await this.#closeAnimation.finished;
-      }
+  async close() {
+    if (this.#openAnimation) {
+      await this.#openAnimation.finished;
+    }
+    if (this.#closeAnimation) {
+      await this.#closeAnimation.finished;
+    }
 
-      window.removeEventListener("click", this.#windowClickListener);
+    window.removeEventListener("click", this.#windowClickListener);
 
-      let computedStyle = getComputedStyle(this);
-      let transitionDuration = Number.parseFloat(computedStyle.getPropertyValue("transition-duration") || "0s") * 1000;
-      let transitionTimingFunction = computedStyle.getPropertyValue("transition-timing-function") || "ease";
-      let drawerRect = this.getBoundingClientRect();
+    let computedStyle = getComputedStyle(this);
+    let transitionDuration = Number.parseFloat(computedStyle.getPropertyValue("transition-duration") || "0s") * 1000;
+    let transitionTimingFunction = computedStyle.getPropertyValue("transition-timing-function") || "ease";
+    let drawerRect = this.getBoundingClientRect();
 
-      if (this.position === "left") {
-        this.#closeAnimation = this.animate(
-          { transform: ["translateX(0px)", `translateX(-${drawerRect.right}px)`]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
-      else if (this.position === "right") {
-        this.#closeAnimation = this.animate(
-          { transform: ["translateX(0px)", `translateX(${drawerRect.width}px)`]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
-      else if (this.position === "top") {
-        this.#closeAnimation = this.animate(
-          { transform: [ "translateY(0px)", `translateY(-${drawerRect.bottom + 50}px)`]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
-      else if (this.position === "bottom") {
-        this.#closeAnimation = this.animate(
-          { transform: ["translateY(0px)", `translateY(${drawerRect.height}px)`]},
-          { duration: transitionDuration, easing: transitionTimingFunction }
-        );
-      }
+    if (this.position === "left") {
+      this.#closeAnimation = this.animate(
+        { transform: ["translateX(0px)", `translateX(-${drawerRect.right}px)`]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
+    else if (this.position === "right") {
+      this.#closeAnimation = this.animate(
+        { transform: ["translateX(0px)", `translateX(${drawerRect.width}px)`]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
+    else if (this.position === "top") {
+      this.#closeAnimation = this.animate(
+        { transform: [ "translateY(0px)", `translateY(-${drawerRect.bottom + 50}px)`]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
+    else if (this.position === "bottom") {
+      this.#closeAnimation = this.animate(
+        { transform: ["translateY(0px)", `translateY(${drawerRect.height}px)`]},
+        { duration: transitionDuration, easing: transitionTimingFunction }
+      );
+    }
 
-      if (this.#closeAnimation) {
-        await this.#closeAnimation.finished;
-        this.#closeAnimation = null;
-      }
+    if (this.#closeAnimation) {
+      await this.#closeAnimation.finished;
+      this.#closeAnimation = null;
+    }
 
-      super.hidePopover();
-      this.removeAttribute("popover");
-      this.removeAttribute("tabindex");
-      resolve();
-    });
+    super.hidePopover();
+    this.removeAttribute("popover");
+    this.removeAttribute("tabindex");
   }
 
   toggle() {

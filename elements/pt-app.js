@@ -909,73 +909,69 @@ export default class PTAppElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateForLocationChange() {
-    return new Promise(async (resolve) => {
-      let path = location.pathname;
-      let title = document.querySelector("title");
+  async #updateForLocationChange() {
+    let path = location.pathname;
+    let title = document.querySelector("title");
 
-      // Toggle navigation item
-      {
-        for (let item of this["#nav"].querySelectorAll("x-navitem")) {
-          let anchor = item.closest("a");
+    // Toggle navigation item
+    {
+      for (let item of this["#nav"].querySelectorAll("x-navitem")) {
+        let anchor = item.closest("a");
 
-          if (anchor) {
-            let url = new URL(anchor);
+        if (anchor) {
+          let url = new URL(anchor);
 
-            if (url.origin === location.origin) {
-              item.toggled = (url.pathname === location.pathname)
-            }
-            else {
-              item.toggled = false;
-            }
-          }
-        }
-      }
-
-      // Load page
-      {
-        if (this["#main"].dataset.path !== path) {
-          if (path === "/") {
-            title.textContent = "Xel";
-            this["#main"].innerHTML = "<pt-aboutpage></pt-aboutpage>";
-          }
-          else if (path === "/setup") {
-            title.textContent = "Xel | Setup";
-            this["#main"].innerHTML = "<pt-setuppage></pt-setuppage>";
-          }
-          else if (path === "/typography") {
-            title.textContent = "Xel | Typography";
-            this["#main"].innerHTML = "<pt-typographypage></pt-typographypage>";
-          }
-          else if (path === "/changelog") {
-            title.textContent = "Xel | Changelog";
-            this["#main"].innerHTML = "<pt-changelogpage></pt-changelogpage>";
-          }
-          else if (path === "/license") {
-            title.textContent = "Xel | License";
-            this["#main"].innerHTML = "<pt-licensepage></pt-licensepage>";
-          }
-          else if (path.startsWith("/elements/")) {
-            let elementName = path.substring(10);
-            title.textContent = "Xel | " + elementName;
-            this["#main"].innerHTML = `<pt-elementpage value="${elementName}"></pt-elementpage>`;
+          if (url.origin === location.origin) {
+            item.toggled = (url.pathname === location.pathname)
           }
           else {
-            this["#main"].innerHTML = "";
+            item.toggled = false;
           }
-
-          this["#main"].dataset.path = path;
-        }
-
-        let page = this["#main"].firstElementChild;
-
-        if (page) {
-          await page.whenReady;
         }
       }
+    }
 
-      resolve();
-    });
+    // Load page
+    {
+      if (this["#main"].dataset.path !== path) {
+        if (path === "/") {
+          title.textContent = "Xel";
+          this["#main"].innerHTML = "<pt-aboutpage></pt-aboutpage>";
+        }
+        else if (path === "/setup") {
+          title.textContent = "Xel | Setup";
+          this["#main"].innerHTML = "<pt-setuppage></pt-setuppage>";
+        }
+        else if (path === "/typography") {
+          title.textContent = "Xel | Typography";
+          this["#main"].innerHTML = "<pt-typographypage></pt-typographypage>";
+        }
+        else if (path === "/changelog") {
+          title.textContent = "Xel | Changelog";
+          this["#main"].innerHTML = "<pt-changelogpage></pt-changelogpage>";
+        }
+        else if (path === "/license") {
+          title.textContent = "Xel | License";
+          this["#main"].innerHTML = "<pt-licensepage></pt-licensepage>";
+        }
+        else if (path.startsWith("/elements/")) {
+          let elementName = path.substring(10);
+          title.textContent = "Xel | " + elementName;
+          this["#main"].innerHTML = `<pt-elementpage value="${elementName}"></pt-elementpage>`;
+        }
+        else {
+          this["#main"].innerHTML = "";
+        }
+
+        this["#main"].dataset.path = path;
+      }
+
+      let page = this["#main"].firstElementChild;
+
+      if (page) {
+        await page.whenReady;
+      }
+    }
   }
 
   #updateForThemeChange() {

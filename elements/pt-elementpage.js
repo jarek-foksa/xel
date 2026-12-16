@@ -54,20 +54,16 @@ export default class PTElementPageElement extends PTPage {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #update() {
-    return new Promise(async (resolve) => {
-      if (this._shadowRoot.childElementCount === 0) {
-        let viewHTML = "";
+  async #update() {
+    if (this._shadowRoot.childElementCount === 0) {
+      let viewHTML = "";
 
-        if (this.value !== "") {
-          viewHTML = await (await fetch(`/docs/${this.value}.html`)).text();
-        }
-
-        this._shadowRoot.innerHTML = viewHTML;
+      if (this.value !== "") {
+        viewHTML = await (await fetch(`/docs/${this.value}.html`)).text();
       }
 
-      resolve();
-    });
+      this._shadowRoot.innerHTML = viewHTML;
+    }
   }
 }
 

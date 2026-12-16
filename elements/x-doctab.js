@@ -271,39 +271,35 @@ export default class XDocTabElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  animateSelectionIndicator(toTab) {
-    return new Promise(async (resolve) => {
-      if (this.#elements["selection-indicator"].clientHeight > 0) {
-        let fromBBox = this.getBoundingClientRect();
-        let toBBox = toTab.getBoundingClientRect();
+  async animateSelectionIndicator(toTab) {
+    if (this.#elements["selection-indicator"].clientHeight > 0) {
+      let fromBBox = this.getBoundingClientRect();
+      let toBBox = toTab.getBoundingClientRect();
 
-        this.setAttribute("animatingindicator", "");
+      this.setAttribute("animatingindicator", "");
 
-        let animation = this.#elements["selection-indicator"].animate(
-          [
-            {
-              left: "0px",
-              width: fromBBox.width + "px",
-            },
-            {
-              left: (toBBox.left - fromBBox.left) + "px",
-              width: toBBox.width + "px",
-            }
-          ],
+      let animation = this.#elements["selection-indicator"].animate(
+        [
           {
-            duration: 100,
-            iterations: 1,
-            delay: 0,
-            easing: "cubic-bezier(0.4, 0.0, 0.2, 1)"
+            left: "0px",
+            width: fromBBox.width + "px",
+          },
+          {
+            left: (toBBox.left - fromBBox.left) + "px",
+            width: toBBox.width + "px",
           }
-        );
+        ],
+        {
+          duration: 100,
+          iterations: 1,
+          delay: 0,
+          easing: "cubic-bezier(0.4, 0.0, 0.2, 1)"
+        }
+      );
 
-        await animation.finished;
-        this.removeAttribute("animatingindicator");
-      }
-
-      resolve();
-    });
+      await animation.finished;
+      this.removeAttribute("animatingindicator");
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

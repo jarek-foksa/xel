@@ -175,39 +175,35 @@ export default class XTabElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  animateSelectionIndicator(toTab) {
-    return new Promise(async (resolve) => {
-      if (getComputedStyle(this["#selection-indicator"]).height !== "0px") {
-        let fromBBox = this.getBoundingClientRect();
-        let toBBox = toTab.getBoundingClientRect();
-        let computedStyle = getComputedStyle(this["#selection-indicator"]);
-        let transitionDuration = Number.parseFloat(computedStyle.getPropertyValue("transition-duration") || "0s") * 1000;
-        let transitionTimingFunction = computedStyle.getPropertyValue("transition-timing-function") || "linear";
+  async animateSelectionIndicator(toTab) {
+    if (getComputedStyle(this["#selection-indicator"]).height !== "0px") {
+      let fromBBox = this.getBoundingClientRect();
+      let toBBox = toTab.getBoundingClientRect();
+      let computedStyle = getComputedStyle(this["#selection-indicator"]);
+      let transitionDuration = Number.parseFloat(computedStyle.getPropertyValue("transition-duration") || "0s") * 1000;
+      let transitionTimingFunction = computedStyle.getPropertyValue("transition-timing-function") || "linear";
 
-        let animation = this["#selection-indicator"].animate(
-          [
-            {
-              left: "0px",
-              width: fromBBox.width + "px",
-            },
-            {
-              left: (toBBox.left - fromBBox.left) + "px",
-              width: toBBox.width + "px",
-            }
-          ],
+      let animation = this["#selection-indicator"].animate(
+        [
           {
-            duration: transitionDuration,
-            easing: transitionTimingFunction,
-            iterations: 1,
-            delay: 0
+            left: "0px",
+            width: fromBBox.width + "px",
+          },
+          {
+            left: (toBBox.left - fromBBox.left) + "px",
+            width: toBBox.width + "px",
           }
-        );
+        ],
+        {
+          duration: transitionDuration,
+          easing: transitionTimingFunction,
+          iterations: 1,
+          delay: 0
+        }
+      );
 
-        await animation.finished;
-      }
-
-      resolve();
-    });
+      await animation.finished;
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

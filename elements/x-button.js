@@ -4,9 +4,9 @@
  * @license MIT (check LICENSE.md for details)
  */
 
-import {createElement, closest, isPointerInsideElement} from "../utils/element.js";
+import {closest, createElement, isPointerInsideElement} from "../utils/element.js";
 import {getBrowserEngine} from "../utils/system.js";
-import {html, css} from "../utils/template.js";
+import {css, html} from "../utils/template.js";
 import {sleep} from "../utils/time.js";
 
 /**
@@ -249,7 +249,7 @@ export default class XButtonElement extends HTMLElement {
     (async () => {
       await customElements.whenDefined("x-backdrop");
       this["#backdrop"] = createElement("x-backdrop");
-      this["#backdrop"].style.background =  "rgba(0, 0, 0, 0)";
+      this["#backdrop"].style.background = "rgba(0, 0, 0, 0)";
     })();
   }
 
@@ -287,18 +287,13 @@ export default class XButtonElement extends HTMLElement {
    * @method
    * @type {() => Promise<void>}
    */
-  expand() {
-    return new Promise( async (resolve) => {
-      if (this.#canOpenMenu()) {
-        await this.#openMenu();
-      }
-
-      else if (this.#canOpenPopover()) {
-        await this.#openPopover();
-      }
-
-      resolve();
-    });
+  async expand() {
+    if (this.#canOpenMenu()) {
+      await this.#openMenu();
+    }
+    else if (this.#canOpenPopover()) {
+      await this.#openPopover();
+    }
   }
 
   /**
@@ -307,76 +302,64 @@ export default class XButtonElement extends HTMLElement {
    * @method
    * @type {(delay?: number | null) => Promise<void>}
    */
-  collapse(delay = null) {
-    return new Promise(async (resolve) => {
-      if (this.#canCloseMenu()) {
-        await this.#closeMenu(delay);
-      }
-      else if (this.#canClosePopover()) {
-        await this.#closePopover(delay);
-      }
-
-      resolve();
-    });
+  async collapse(delay = null) {
+    if (this.#canCloseMenu()) {
+      await this.#closeMenu(delay);
+    }
+    else if (this.#canClosePopover()) {
+      await this.#closePopover(delay);
+    }
   }
 
-  #openMenu() {
-    return new Promise( async (resolve) => {
-      if (this.#canOpenMenu()) {
-        let menu = this.querySelector(":scope > x-menu");
-        let tooltip = this.querySelector(":scope > x-tooltip");
+  async #openMenu() {
+    if (this.#canOpenMenu()) {
+      let menu = this.querySelector(":scope > x-menu");
+      let tooltip = this.querySelector(":scope > x-tooltip");
 
-        if (tooltip) {
-          tooltip.close(false);
-        }
-
-        this.#wasFocusedBeforeExpanding = this.matches(":focus");
-        this.setAttribute("expanded", "");
-
-        this["#backdrop"].ownerElement = menu;
-        this["#backdrop"].show(false);
-
-        await menu.openNextToElement(this, "vertical", 3);
-        menu.focus();
+      if (tooltip) {
+        tooltip.close(false);
       }
 
-      resolve();
-    });
+      this.#wasFocusedBeforeExpanding = this.matches(":focus");
+      this.setAttribute("expanded", "");
+
+      this["#backdrop"].ownerElement = menu;
+      this["#backdrop"].show(false);
+
+      await menu.openNextToElement(this, "vertical", 3);
+      menu.focus();
+    }
   }
 
-  #closeMenu(delay = null) {
-    return new Promise( async (resolve) => {
-      if (this.#canCloseMenu()) {
-        let menu = this.querySelector(":scope > x-menu");
-        menu.setAttribute("closing", "");
+  async #closeMenu(delay = null) {
+    if (this.#canCloseMenu()) {
+      let menu = this.querySelector(":scope > x-menu");
+      menu.setAttribute("closing", "");
 
-        await delay;
-        menu.close();
+      await delay;
+      menu.close();
 
-        this["#backdrop"].hide(false);
-        this.removeAttribute("expanded");
+      this["#backdrop"].hide(false);
+      this.removeAttribute("expanded");
 
-        // @bugfix: Button gets stuck with :hover state after user clicks the backdrop.
-        if (getBrowserEngine() === "chromium") {
-          this.replaceWith(this);
-        }
-
-        if (this.#wasFocusedBeforeExpanding) {
-          this.focus();
-        }
-        else {
-          let ancestorFocusableElement = closest(this.parentNode, "[tabindex]");
-
-          if (ancestorFocusableElement) {
-            ancestorFocusableElement.focus();
-          }
-        }
-
-        menu.removeAttribute("closing");
+      // @bugfix: Button gets stuck with :hover state after user clicks the backdrop.
+      if (getBrowserEngine() === "chromium") {
+        this.replaceWith(this);
       }
 
-      resolve();
-    });
+      if (this.#wasFocusedBeforeExpanding) {
+        this.focus();
+      }
+      else {
+        let ancestorFocusableElement = closest(this.parentNode, "[tabindex]");
+
+        if (ancestorFocusableElement) {
+          ancestorFocusableElement.focus();
+        }
+      }
+
+      menu.removeAttribute("closing");
+    }
   }
 
   #canOpenMenu() {
@@ -411,58 +394,50 @@ export default class XButtonElement extends HTMLElement {
     return result;
   }
 
-  #openPopover() {
-    return new Promise( async (resolve) => {
-      if (this.#canOpenPopover()) {
-        let popover = this.querySelector(":scope > x-popover");
-        let tooltip = this.querySelector(":scope > x-tooltip");
+  async #openPopover() {
+    if (this.#canOpenPopover()) {
+      let popover = this.querySelector(":scope > x-popover");
+      let tooltip = this.querySelector(":scope > x-tooltip");
 
-        if (tooltip) {
-          tooltip.close(false);
-        }
-
-        this.#wasFocusedBeforeExpanding = this.matches(":focus");
-        this.setAttribute("expanded", "");
-
-        await popover.open(this);
+      if (tooltip) {
+        tooltip.close(false);
       }
 
-      resolve();
-    });
+      this.#wasFocusedBeforeExpanding = this.matches(":focus");
+      this.setAttribute("expanded", "");
+
+      await popover.open(this);
+    }
   }
 
-  #closePopover(delay = null) {
-    return new Promise( async (resolve) => {
-      if (this.#canClosePopover()) {
-        let popover = this.querySelector(":scope > x-popover");
-        popover.setAttribute("closing", "");
+  async #closePopover(delay = null) {
+    if (this.#canClosePopover()) {
+      let popover = this.querySelector(":scope > x-popover");
+      popover.setAttribute("closing", "");
 
-        await delay;
-        await popover.close();
+      await delay;
+      await popover.close();
 
-        this.removeAttribute("expanded");
+      this.removeAttribute("expanded");
 
-        // @bugfix: Button gets stuck with :hover state after user clicks the backdrop.
-        if (popover.modal && getBrowserEngine() === "chromium") {
-          this.replaceWith(this);
-        }
-
-        if (this.#wasFocusedBeforeExpanding) {
-          this.focus();
-        }
-        else {
-          let ancestorFocusableElement = closest(this.parentNode, "[tabindex]");
-
-          if (ancestorFocusableElement) {
-            ancestorFocusableElement.focus();
-          }
-        }
-
-        popover.removeAttribute("closing");
+      // @bugfix: Button gets stuck with :hover state after user clicks the backdrop.
+      if (popover.modal && getBrowserEngine() === "chromium") {
+        this.replaceWith(this);
       }
 
-      resolve();
-    });
+      if (this.#wasFocusedBeforeExpanding) {
+        this.focus();
+      }
+      else {
+        let ancestorFocusableElement = closest(this.parentNode, "[tabindex]");
+
+        if (ancestorFocusableElement) {
+          ancestorFocusableElement.focus();
+        }
+      }
+
+      popover.removeAttribute("closing");
+    }
   }
 
   #canOpenPopover() {
@@ -471,7 +446,7 @@ export default class XButtonElement extends HTMLElement {
     if (this.disabled === false) {
       let popover = this.querySelector(":scope > x-popover");
 
-      if (popover && popover.hasAttribute("opened") === false ) {
+      if (popover && popover.hasAttribute("opened") === false) {
         result = true;
       }
     }
@@ -494,14 +469,10 @@ export default class XButtonElement extends HTMLElement {
   }
 
   #openDialog() {
-    return new Promise((resolve) => {
-      if (this.#canOpenDialog()) {
-        let dialog = this.querySelector(":scope > dialog");
-        dialog.showModal();
-      }
-
-      resolve();
-    });
+    if (this.#canOpenDialog()) {
+      let dialog = this.querySelector(":scope > dialog");
+      dialog.showModal();
+    }
   }
 
   #canOpenDialog() {
@@ -519,14 +490,10 @@ export default class XButtonElement extends HTMLElement {
   }
 
   #openDrawer() {
-    return new Promise((resolve) => {
-      if (this.#canOpenDrawer()) {
-        let drawer = this.querySelector(":scope > x-drawer");
-        drawer.open();
-      }
-
-      resolve();
-    });
+    if (this.#canOpenDrawer()) {
+      let drawer = this.querySelector(":scope > x-drawer");
+      drawer.open();
+    }
   }
 
   #canOpenDrawer() {
@@ -544,14 +511,10 @@ export default class XButtonElement extends HTMLElement {
   }
 
   #openNotification() {
-    return new Promise((resolve) => {
-      if (this.#canOpenNotification()) {
-        let notification = this.querySelector(":scope > x-notification");
-        notification.opened = true;
-      }
-
-      resolve();
-    });
+    if (this.#canOpenNotification()) {
+      let notification = this.querySelector(":scope > x-notification");
+      notification.opened = true;
+    }
   }
 
   #canOpenNotification() {
@@ -575,7 +538,7 @@ export default class XButtonElement extends HTMLElement {
     this.setAttribute("aria-disabled", this.disabled);
 
     if (this.disabled) {
-      this.#lastTabIndex = (this.tabIndex > 0 ? this.tabIndex : 0);
+      this.#lastTabIndex = this.tabIndex > 0 ? this.tabIndex : 0;
       this.tabIndex = -1;
     }
     else {
@@ -758,18 +721,21 @@ export default class XButtonElement extends HTMLElement {
         let ancestorFocusableElement = closest(this.parentNode, "*[tabindex]:not(a)");
         let pointerUpOrCancelListener;
 
-        this.addEventListener("pointerup", pointerUpOrCancelListener = () => {
-          this.removeEventListener("pointerup", pointerUpOrCancelListener);
-          this.removeEventListener("pointercancel", pointerUpOrCancelListener);
+        this.addEventListener(
+          "pointerup",
+          pointerUpOrCancelListener = () => {
+            this.removeEventListener("pointerup", pointerUpOrCancelListener);
+            this.removeEventListener("pointercancel", pointerUpOrCancelListener);
 
-          if (ancestorFocusableElement) {
-            ancestorFocusableElement.focus();
+            if (ancestorFocusableElement) {
+              ancestorFocusableElement.focus();
+            }
+            else {
+              this.focus(); // Need when e.g. a color input widget was focused
+              this.blur();
+            }
           }
-          else {
-            this.focus(); // Need when e.g. a color input widget was focused
-            this.blur();
-          }
-        });
+        );
 
         this.addEventListener("pointercancel", pointerUpOrCancelListener);
       }
@@ -780,22 +746,27 @@ export default class XButtonElement extends HTMLElement {
     if (this.#canOpenMenu() === false && this.#canOpenPopover() === false && this.#canClosePopover() === false) {
       let pointerDownTimeStamp = Date.now();
       let isDown = true;
-      let minPressedTime = Number.parseInt(getComputedStyle(this).getPropertyValue("--min-pressed-time") || "150ms");
+      let minPressedTime = Number.parseInt(
+        getComputedStyle(this).getPropertyValue("--min-pressed-time") || "150ms"
+      );
       let pointerUpOrCancelListener;
 
-      this.addEventListener("pointerup", pointerUpOrCancelListener = async () => {
-        this.removeEventListener("pointerup", pointerUpOrCancelListener);
-        this.removeEventListener("pointercancel", pointerUpOrCancelListener);
+      this.addEventListener(
+        "pointerup",
+        pointerUpOrCancelListener = async () => {
+          this.removeEventListener("pointerup", pointerUpOrCancelListener);
+          this.removeEventListener("pointercancel", pointerUpOrCancelListener);
 
-        isDown = false;
-        let pressedTime = Date.now() - pointerDownTimeStamp;
+          isDown = false;
+          let pressedTime = Date.now() - pointerDownTimeStamp;
 
-        if (pressedTime < minPressedTime) {
-          await sleep(minPressedTime - pressedTime);
+          if (pressedTime < minPressedTime) {
+            await sleep(minPressedTime - pressedTime);
+          }
+
+          this.removeAttribute("pressed");
         }
-
-        this.removeAttribute("pressed");
-      });
+      );
 
       this.addEventListener("pointercancel", pointerUpOrCancelListener);
 
@@ -811,7 +782,7 @@ export default class XButtonElement extends HTMLElement {
             let buttons = [...this.ownerButtons.querySelectorAll(":scope > x-button, :scope > x-box > x-button")];
             let toggledButtons = buttons.filter(button => button.toggled);
 
-            if (this.toggled === false || toggledButtons.length > 1 ) {
+            if (this.toggled === false || toggledButtons.length > 1) {
               await sleep(10);
             }
           }
@@ -929,7 +900,6 @@ export default class XButtonElement extends HTMLElement {
           }
         }
       }
-
       else if (event.code === "ArrowDown") {
         if (this.#canOpenMenu()) {
           event.preventDefault();
@@ -946,7 +916,6 @@ export default class XButtonElement extends HTMLElement {
           }
         }
       }
-
       else if (event.code === "ArrowUp") {
         if (this.#canOpenMenu()) {
           event.preventDefault();
@@ -963,7 +932,6 @@ export default class XButtonElement extends HTMLElement {
           }
         }
       }
-
       else if (event.code === "Escape") {
         if (this.#canCloseMenu()) {
           event.preventDefault();

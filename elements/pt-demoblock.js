@@ -92,112 +92,108 @@ export default class PTDemoBlockElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #update() {
-    return new Promise(async (resolve) => {
-      let template = this.querySelector("template");
+  async #update() {
+    let template = this.querySelector("template");
 
-      if (!template) {
-        return "";
+    if (!template) {
+      return;
+    }
+
+    let liveViewContent = document.importNode(template.content, true);
+    let codeAreaContent = liveViewContent.cloneNode(true);
+
+    // Live view
+    {
+      let styleElement = liveViewContent.querySelector("style");
+
+      if (styleElement) {
+        await this.#demoStyleSheet.replaceSync(styleElement.textContent),
+        styleElement.remove();
       }
 
-      let liveViewContent = document.importNode(template.content, true);
-      let codeAreaContent = liveViewContent.cloneNode(true);
+      this["#live-view"].append(liveViewContent);
 
-      // Live view
-      {
-        let styleElement = liveViewContent.querySelector("style");
+      let scripts = this["#live-view"].querySelectorAll("script");
 
-        if (styleElement) {
-          await this.#demoStyleSheet.replaceSync(styleElement.textContent),
-          styleElement.remove();
+      if (scripts.length > 0) {
+        window["shadowRoot" + counter] = this["#live-view"];
+        window["shadowRoot" + counter].createElement = (arg) => document.createElement(arg);
+
+        for (let script of scripts) {
+          let scriptText = "{" + replaceAll(script.textContent, "document", `window.shadowRoot${counter}`) + "}";
+          eval(scriptText);
         }
 
-        this["#live-view"].append(liveViewContent);
+        counter += 1;
+      }
+    }
 
-        let scripts = this["#live-view"].querySelectorAll("script");
+    // Code area
+    {
+      let container = document.createElement("div");
 
-        if (scripts.length > 0) {
-          window["shadowRoot" + counter] = this["#live-view"];
-          window["shadowRoot" + counter].createElement = (arg) => document.createElement(arg);
+      for (let child of codeAreaContent.childNodes) {
+        container.append(child.cloneNode(true));
+      }
 
-          for (let script of scripts) {
-            let scriptText = "{" + replaceAll(script.textContent, "document", `window.shadowRoot${counter}`) + "}";
-            eval(scriptText);
+      // Remove dynamically added attributes
+      for (let element of container.querySelectorAll("*")) {
+        if (element.localName.startsWith("x-")) {
+          for (let {name} of [...element.attributes]) {
+            if (name === "tabindex" || name === "role" || name.startsWith("aria")) {
+              element.removeAttribute(name);
+            }
           }
-
-          counter += 1;
         }
       }
 
-      // Code area
-      {
-        let container = document.createElement("div");
+      let textContent = container.innerHTML;
 
-        for (let child of codeAreaContent.childNodes) {
-          container.append(child.cloneNode(true));
+      // Simplify boolean attributes
+      textContent = replaceAll(textContent, `=""`, "");
+      textContent = replaceAll(textContent, "demo", "document");
+
+      let lines = textContent.split("\n");
+
+      // Remove leading and trailing empty lines
+      {
+        if (isDOMWhitespace(lines[0])) {
+          lines.shift();
         }
 
-        // Remove dynamically added attributes
-        for (let element of container.querySelectorAll("*")) {
-          if (element.localName.startsWith("x-")) {
-            for (let {name} of [...element.attributes]) {
-              if (name === "tabindex" || name === "role" || name.startsWith("aria")) {
-                element.removeAttribute(name);
+        if (isDOMWhitespace(lines.at(-1))) {
+          lines.pop();
+        }
+      }
+
+      // Remove excesive indentation
+      {
+        let minIndent = Number.POSITIVE_INFINITY;
+
+        for (let line of lines) {
+          if (isDOMWhitespace(line) === false) {
+            let indent = 0;
+
+            for (let char of line) {
+              if (char === " ") {
+                indent += 1;
               }
+              else {
+                break;
+              }
+            }
+
+            if (indent < minIndent) {
+              minIndent = indent;
             }
           }
         }
 
-        let textContent = container.innerHTML;
-
-        // Simplify boolean attributes
-        textContent = replaceAll(textContent, `=""`, "");
-        textContent = replaceAll(textContent, "demo", "document");
-
-        let lines = textContent.split("\n");
-
-        // Remove leading and trailing empty lines
-        {
-          if (isDOMWhitespace(lines[0])) {
-            lines.shift();
-          }
-
-          if (isDOMWhitespace(lines.at(-1))) {
-            lines.pop();
-          }
-        }
-
-        // Remove excesive indentation
-        {
-          let minIndent = Number.POSITIVE_INFINITY;
-
-          for (let line of lines) {
-            if (isDOMWhitespace(line) === false) {
-              let indent = 0;
-
-              for (let char of line) {
-                if (char === " ") {
-                  indent += 1;
-                }
-                else {
-                  break;
-                }
-              }
-
-              if (indent < minIndent) {
-                minIndent = indent;
-              }
-            }
-          }
-
-          lines = lines.map(line => line.substring(minIndent));
-        }
-
-        this["#code-view"].textContent = lines.join("\n");
+        lines = lines.map(line => line.substring(minIndent));
       }
 
-      resolve();
-    });
+      this["#code-view"].textContent = lines.join("\n");
+    }
   }
 }
 

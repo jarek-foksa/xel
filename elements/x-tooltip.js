@@ -131,38 +131,34 @@ export default class XTooltipElement extends HTMLElement {
    * @method
    * @type {(DOMPoint || DOMRect || Element) => Promise<void>}
    */
-  open(context, animate = true) {
-    return new Promise( async (resolve) => {
-      if (this.opened === false && this.isConnected) {
-        this.setAttribute("opened", "");
-        this.#updatePosition(context);
-        this.#scrollableAncestor = getClosestScrollableAncestor(this);
+  async open(context, animate = true) {
+    if (this.opened === false && this.isConnected) {
+      this.setAttribute("opened", "");
+      this.#updatePosition(context);
+      this.#scrollableAncestor = getClosestScrollableAncestor(this);
 
-        if (context instanceof Element) {
-          this.#resizeObserver = new ResizeObserver(() => this.#updatePosition(context));
-          this.#resizeObserver.observe(this);
-        }
-
-        if (this.#scrollableAncestor) {
-          this.#scrollableAncestor.addEventListener("scroll", this.#ancestorScrollListener = () => {
-            this.close();
-          }, {once: true});
-        }
-
-        if (animate) {
-          let transition = getComputedStyle(this).getPropertyValue("--open-transition");
-          let [property, duration, easing] = parseTransistion(transition);
-
-          if (property === "opacity") {
-            await this.animate({ opacity: ["0", "1"] }, { duration, easing }).finished;
-          }
-        }
-
-        this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
+      if (context instanceof Element) {
+        this.#resizeObserver = new ResizeObserver(() => this.#updatePosition(context));
+        this.#resizeObserver.observe(this);
       }
 
-      resolve();
-    });
+      if (this.#scrollableAncestor) {
+        this.#scrollableAncestor.addEventListener("scroll", this.#ancestorScrollListener = () => {
+          this.close();
+        }, {once: true});
+      }
+
+      if (animate) {
+        let transition = getComputedStyle(this).getPropertyValue("--open-transition");
+        let [property, duration, easing] = parseTransistion(transition);
+
+        if (property === "opacity") {
+          await this.animate({ opacity: ["0", "1"] }, { duration, easing }).finished;
+        }
+      }
+
+      this.dispatchEvent(new CustomEvent("open", {bubbles: true, detail: this}));
+    }
   }
 
   /**
@@ -172,37 +168,33 @@ export default class XTooltipElement extends HTMLElement {
    * @method
    * @type {(boolean) => Promise<void>}
    */
-  close(animate = true) {
-    return new Promise(async (resolve) => {
-      if (this.opened === true) {
-        this.removeAttribute("opened");
-        this.dispatchEvent(new CustomEvent("close", {bubbles: true, detail: this}));
+  async close(animate = true) {
+    if (this.opened === true) {
+      this.removeAttribute("opened");
+      this.dispatchEvent(new CustomEvent("close", {bubbles: true, detail: this}));
 
-        if (this.#scrollableAncestor) {
-          this.#scrollableAncestor.removeEventListener("scroll", this.#ancestorScrollListener);
-        }
-
-        if (this.#resizeObserver) {
-          this.#resizeObserver.unobserve(this);
-          this.#resizeObserver = null;
-        }
-
-        if (animate) {
-          let transition = getComputedStyle(this).getPropertyValue("--close-transition");
-          let [property, duration, easing] = parseTransistion(transition);
-
-          this.setAttribute("animating", "");
-
-          if (property === "opacity") {
-            await this.animate({ opacity: ["1", "0"] }, { duration, easing }).finished;
-          }
-        }
-
-        this.removeAttribute("animating");
+      if (this.#scrollableAncestor) {
+        this.#scrollableAncestor.removeEventListener("scroll", this.#ancestorScrollListener);
       }
 
-      resolve();
-    });
+      if (this.#resizeObserver) {
+        this.#resizeObserver.unobserve(this);
+        this.#resizeObserver = null;
+      }
+
+      if (animate) {
+        let transition = getComputedStyle(this).getPropertyValue("--close-transition");
+        let [property, duration, easing] = parseTransistion(transition);
+
+        this.setAttribute("animating", "");
+
+        if (property === "opacity") {
+          await this.animate({ opacity: ["1", "0"] }, { duration, easing }).finished;
+        }
+      }
+
+      this.removeAttribute("animating");
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

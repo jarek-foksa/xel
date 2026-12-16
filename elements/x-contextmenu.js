@@ -121,26 +121,22 @@ export default class XContextMenuElement extends HTMLElement {
    * @method
    * @type {() => Promise<void>}
    */
-  close() {
-    return new Promise(async (resolve) => {
-      this["#backdrop"].hide(false);
+  async close() {
+    this["#backdrop"].hide(false);
 
-      let menu = this.querySelector("x-menu");
+    let menu = this.querySelector("x-menu");
 
-      if (menu && menu.opened === true) {
-        await menu.close();
+    if (menu && menu.opened === true) {
+      await menu.close();
 
-        if (this.isConnected) {
-          let ancestorFocusableElement = closest(this.parentNode, "[tabindex]");
+      if (this.isConnected) {
+        let ancestorFocusableElement = closest(this.parentNode, "[tabindex]");
 
-          if (ancestorFocusableElement) {
-            ancestorFocusableElement.focus();
-          }
+        if (ancestorFocusableElement) {
+          ancestorFocusableElement.focus();
         }
       }
-
-      resolve();
-    });
+    }
   }
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////

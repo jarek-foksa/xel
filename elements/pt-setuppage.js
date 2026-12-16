@@ -156,63 +156,60 @@ export default class PTSetupPageElement extends PTPage {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #update() {
-    return new Promise(async (resolve) => {
-      if (this._shadowRoot.childElementCount === 0) {
-        let viewHTML = await (await fetch(`/docs/setup.html`)).text();
-        this._shadowRoot.innerHTML = viewHTML;
+  async #update() {
+    if (this._shadowRoot.childElementCount === 0) {
+      let viewHTML = await (await fetch(`/docs/setup.html`)).text();
+      this._shadowRoot.innerHTML = viewHTML;
 
-        for (let element of this._shadowRoot.querySelectorAll("[id]")) {
-          this._elements[element.id] = element;
-        }
+      for (let element of this._shadowRoot.querySelectorAll("[id]")) {
+        this._elements[element.id] = element;
       }
+    }
 
-      // Theme
-      {
-        let name = Xel.theme.substring(Xel.theme.lastIndexOf("/") + 1, Xel.theme.indexOf(".css"));
-        let meta = `<meta name="xel-theme" content="node_modules/xel/themes/${name}.css">`;
+    // Theme
+    {
+      let name = Xel.theme.substring(Xel.theme.lastIndexOf("/") + 1, Xel.theme.indexOf(".css"));
+      let meta = `<meta name="xel-theme" content="node_modules/xel/themes/${name}.css">`;
 
-        this._elements["theme-select"].value = name;
-        this._elements["theme-code"].textContent = meta;
+      this._elements["theme-select"].value = name;
+      this._elements["theme-code"].textContent = meta;
+    }
+
+    // Accent color
+    {
+      // Preset color
+      if (Xel.presetAccentColors[Xel.accentColor]) {
+        this._elements["accent-preset-select"].value = Xel.accentColor;
+        this._elements["accent-code"].textContent = `<meta name="xel-accent-color" content="${Xel.accentColor}">`;
       }
-
-      // Accent color
-      {
-        // Preset color
-        if (Xel.presetAccentColors[Xel.accentColor]) {
-          this._elements["accent-preset-select"].value = Xel.accentColor;
-          this._elements["accent-code"].textContent = `<meta name="xel-accent-color" content="${Xel.accentColor}">`;
-        }
-        // Custom color
-        else {
-          this._elements["accent-preset-select"].value = "custom";
-          this._elements["accent-code"].textContent = `<meta name="xel-accent-color" content="${Xel.accentColor}">`;
-        }
+      // Custom color
+      else {
+        this._elements["accent-preset-select"].value = "custom";
+        this._elements["accent-code"].textContent = `<meta name="xel-accent-color" content="${Xel.accentColor}">`;
       }
+    }
 
-      // Icons
-      {
-        let iconsPath = Xel.icons[0];
-        let iconsName = iconsPath.substring(iconsPath.lastIndexOf("/") + 1, iconsPath.lastIndexOf("."));
-        let meta = `<meta name="xel-icons" content="node_modules/xel/icons/${iconsName}.svg">`;
+    // Icons
+    {
+      let iconsPath = Xel.icons[0];
+      let iconsName = iconsPath.substring(iconsPath.lastIndexOf("/") + 1, iconsPath.lastIndexOf("."));
+      let meta = `<meta name="xel-icons" content="node_modules/xel/icons/${iconsName}.svg">`;
 
-        this._elements["icons-select"].value = iconsName;
-        this._elements["icons-code"].textContent = meta;
-      }
+      this._elements["icons-select"].value = iconsName;
+      this._elements["icons-code"].textContent = meta;
+    }
 
-      // Locale
-      {
-        let localePath = Xel.locales[0];
-        let localeName = localePath.substring(localePath.lastIndexOf("/") + 1, localePath.lastIndexOf("."));
-        let meta = `<meta name="xel-locales" content="node_modules/xel/locales/${localeName}.ftl">`;
+    // Locale
+    {
+      let localePath = Xel.locales[0];
+      let localeName = localePath.substring(localePath.lastIndexOf("/") + 1, localePath.lastIndexOf("."));
+      let meta = `<meta name="xel-locales" content="node_modules/xel/locales/${localeName}.ftl">`;
 
-        this._elements["locale-select"].value = localeName;
-        this._elements["locale-code"].textContent = meta;
-      }
+      this._elements["locale-select"].value = localeName;
+      this._elements["locale-code"].textContent = meta;
+    }
 
-      this.#updateAccentColorMenu();
-      resolve();
-    });
+    this.#updateAccentColorMenu();
   }
 
   #updateAccentColorMenu() {

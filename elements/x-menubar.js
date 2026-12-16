@@ -375,42 +375,38 @@ export default class XMenuBarElement extends HTMLElement {
     }
   }
 
-  #collapseMenubarItems() {
-    return new Promise( async (resolve) => {
-      let wasExpanded = this.#expanded;
+  async #collapseMenubarItems() {
+    let wasExpanded = this.#expanded;
 
-      this.#expanded = false;
+    this.#expanded = false;
 
-      this.style.touchAction = null;
-      this["#aside"].style.pointerEvents = null;
+    this.style.touchAction = null;
+    this["#aside"].style.pointerEvents = null;
 
-      // Hide the backdrop
-      {
-        this["#backdrop"].setAttribute("hidden", "");
-        this["#backdrop-path"].setAttribute("d", "");
+    // Hide the backdrop
+    {
+      this["#backdrop"].setAttribute("hidden", "");
+      this["#backdrop-path"].setAttribute("d", "");
+    }
+
+    // Close all opened menus
+    {
+      let menus = this.querySelectorAll(":scope > x-menuitem > x-menu[opened]");
+
+      for (let menu of menus) {
+        await menu.close(true);
       }
+    }
 
-      // Close all opened menus
-      {
-        let menus = this.querySelectorAll(":scope > x-menuitem > x-menu[opened]");
+    let focusedMenuItem = this.querySelector("x-menuitem:focus");
 
-        for (let menu of menus) {
-          await menu.close(true);
-        }
-      }
+    if (focusedMenuItem) {
+      focusedMenuItem.blur();
+    }
 
-      let focusedMenuItem = this.querySelector("x-menuitem:focus");
-
-      if (focusedMenuItem) {
-        focusedMenuItem.blur();
-      }
-
-      if (wasExpanded === true) {
-        this.dispatchEvent(new CustomEvent("collapse"));
-      }
-
-      resolve();
-    });
+    if (wasExpanded === true) {
+      this.dispatchEvent(new CustomEvent("collapse"));
+    }
   }
 
   #expandPreviousMenubarItem() {

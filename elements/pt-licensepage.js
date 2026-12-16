@@ -15,15 +15,11 @@ export default class PTLicensePageElement extends PTPage {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #update() {
-    return new Promise(async (resolve) => {
-      if (this._shadowRoot.childElementCount === 0) {
-        let viewHTML = await (await fetch("/docs/license.html")).text();
-        this._shadowRoot.innerHTML = viewHTML;
-      }
-
-      resolve();
-    });
+  async #update() {
+    if (this._shadowRoot.childElementCount === 0) {
+      let viewHTML = await (await fetch("/docs/license.html")).text();
+      this._shadowRoot.innerHTML = viewHTML;
+    }
   }
 }
 
