@@ -189,7 +189,7 @@ export default class XSwitchElement extends HTMLElement {
     // Do not animate newly connected switch elements
     sleep(100).then(() => this["#indicator-thumb"].style.transition = null);
 
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   disconnectedCallback() {
@@ -210,7 +210,7 @@ export default class XSwitchElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "switch");
     this.setAttribute("aria-checked", this.mixed ? "mixed" : this.toggled);
     this.setAttribute("aria-disabled", this.disabled);
@@ -235,7 +235,7 @@ export default class XSwitchElement extends HTMLElement {
   }
 
   #onDisabledAttributeChange() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onPointerDown(event) {

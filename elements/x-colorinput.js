@@ -875,7 +875,7 @@ export default class XColorInputElement extends HTMLElement {
 
   #onDisabledAttributeChange() {
     this["#input"].disabled = this.disabled;
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onClick(event) {
@@ -1039,7 +1039,7 @@ export default class XColorInputElement extends HTMLElement {
     this.#updateInput();
     this.#updateArrowPathData();
     this.#updateEmptyAttribute();
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #updateInput() {
@@ -1122,7 +1122,7 @@ export default class XColorInputElement extends HTMLElement {
     }
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "input");
     this.setAttribute("aria-disabled", this.disabled);
 

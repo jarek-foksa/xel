@@ -158,7 +158,7 @@ export default class XTabElement extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -166,10 +166,10 @@ export default class XTabElement extends HTMLElement {
       return;
     }
     else if (name === "toggled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
     else if (name === "disabled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
   }
 
@@ -208,7 +208,7 @@ export default class XTabElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "tab");
     this.setAttribute("aria-selected", this.toggled);
     this.setAttribute("aria-disabled", this.disabled);

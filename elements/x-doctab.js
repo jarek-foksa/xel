@@ -254,7 +254,7 @@ export default class XDocTabElement extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -262,10 +262,10 @@ export default class XDocTabElement extends HTMLElement {
       return;
     }
     else if (name === "selected") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
     else if (name === "disabled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
   }
 
@@ -304,7 +304,7 @@ export default class XDocTabElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("tabindex", this.selected ? "0" : "-1");
     this.setAttribute("role", "tab");
     this.setAttribute("aria-selected", this.selected);

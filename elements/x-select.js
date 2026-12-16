@@ -235,7 +235,7 @@ export default class XSelectElement extends HTMLElement {
     this.#resizeObserver.observe(this);
 
     this.#updateButton();
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
 
     Xel.whenThemeReady.then(() => {
       this.#updateArrowPathData();
@@ -263,7 +263,7 @@ export default class XSelectElement extends HTMLElement {
       this.#updateButton();
     }
     else if (name === "disabled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
   }
 
@@ -454,7 +454,7 @@ export default class XSelectElement extends HTMLElement {
     this["#arrow-path"].setAttribute("d", pathData);
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("aria-disabled", this.disabled);
 
     // Update "tabindex" attribute

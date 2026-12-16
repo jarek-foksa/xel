@@ -229,7 +229,7 @@ export default class XNavItemElement extends HTMLElement {
       this.parentElement.tabIndex = -1;
     }
 
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   disconnectedCallback() {
@@ -242,7 +242,7 @@ export default class XNavItemElement extends HTMLElement {
       return;
     }
     else if (name === "disabled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
   }
 
@@ -403,7 +403,7 @@ export default class XNavItemElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "button");
     this.setAttribute("aria-disabled", this.disabled);
 

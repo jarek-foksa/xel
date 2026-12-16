@@ -334,7 +334,7 @@ export default class XInputElement extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
     this.#updateEmptyAttribute();
 
     if (this.validation === "instant") {
@@ -505,7 +505,7 @@ export default class XInputElement extends HTMLElement {
     }
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "input");
     this.setAttribute("aria-disabled", this.disabled);
     this.setAttribute("aria-readonly", this.readOnly);
@@ -556,12 +556,12 @@ export default class XInputElement extends HTMLElement {
 
   #onReadOnlyAttributeChnage() {
     this["#input"].readOnly = this.readOnly;
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onDisabledAttributeChange() {
     this["#input"].disabled = this.disabled;
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onValidationAttributeChnage() {

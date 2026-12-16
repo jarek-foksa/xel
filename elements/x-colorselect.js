@@ -171,7 +171,7 @@ export default class XColorSelectElement extends HTMLElement {
   connectedCallback() {
     this["#color-picker"].setAttribute("value", this.value);
 
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
     this.#updatePreview();
   }
 
@@ -235,7 +235,7 @@ export default class XColorSelectElement extends HTMLElement {
     this["#preview"].style.background = this.value;
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("aria-disabled", this.disabled);
 
     if (this.disabled) {
@@ -272,7 +272,7 @@ export default class XColorSelectElement extends HTMLElement {
   }
 
   #onDisabledAttributeChange() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onSizeAttributeChange() {

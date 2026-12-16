@@ -211,7 +211,7 @@ export default class XCheckboxElement extends HTMLElement {
   async connectedCallback() {
     Xel.addEventListener("themechange", this.#xelThemeChangeListener = () => this.#updateCheckmarkPathData());
 
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
 
     // @bugfix: Small delay is needed in order to make getComputedStyle() work properly on WebKit
     if (getBrowserEngine() === "webkit") {
@@ -253,7 +253,7 @@ export default class XCheckboxElement extends HTMLElement {
     this["#checkmark-path"].setAttribute("d", pathData);
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "checkbox");
     this.setAttribute("aria-checked", this.mixed ? "mixed" : this.toggled);
     this.setAttribute("aria-disabled", this.disabled);
@@ -283,7 +283,7 @@ export default class XCheckboxElement extends HTMLElement {
   }
 
   #onDisabledAttributeChange() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onPointerDown(event) {

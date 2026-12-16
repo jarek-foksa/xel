@@ -245,7 +245,7 @@ export default class XTagsInputElement extends HTMLElement {
 
   connectedCallback() {
     this.#updatePlaceholderVisibility();
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -412,7 +412,7 @@ export default class XTagsInputElement extends HTMLElement {
   }
 
   #onDisabledAttributeChange() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onInputFocusIn() {
@@ -601,7 +601,7 @@ export default class XTagsInputElement extends HTMLElement {
     }
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "input");
     this.setAttribute("aria-disabled", this.disabled);
 

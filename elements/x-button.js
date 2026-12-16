@@ -101,7 +101,7 @@ export default class XButtonElement extends HTMLElement {
   }
 
   /**
-   * Whether the widget in in "mixed" state.
+   * Whether the widget is in "mixed" state.
    *
    * @property
    * @attribute
@@ -259,7 +259,7 @@ export default class XButtonElement extends HTMLElement {
       this.parentElement.tabIndex = -1;
     }
 
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
     this.#updateSkinAttribute();
   }
 
@@ -272,7 +272,7 @@ export default class XButtonElement extends HTMLElement {
       return;
     }
     else if (name === "disabled") {
-      this.#updateAccessabilityAttributes();
+      this.#updateAccessibilityAttributes();
     }
     else if (name === "skin") {
       this.#updateSkinAttribute();
@@ -533,7 +533,7 @@ export default class XButtonElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "button");
     this.setAttribute("aria-disabled", this.disabled);
 

@@ -328,7 +328,7 @@ export default class XSliderElement extends HTMLElement {
     this.#thumbResizeObserver.observe(this["#start-thumb"]);
 
     this.#update();
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   disconnectedCallback() {
@@ -375,7 +375,7 @@ export default class XSliderElement extends HTMLElement {
   }
 
   #onDisabledAttributeChange() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onThumbResize() {
@@ -744,7 +744,7 @@ export default class XSliderElement extends HTMLElement {
     }
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("aria-disabled", this.disabled);
 
     if (this.disabled) {

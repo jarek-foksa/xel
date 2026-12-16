@@ -191,7 +191,7 @@ export default class XRadioElement extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   attributeChangedCallback(name, oldValue, newValue) {
@@ -208,7 +208,7 @@ export default class XRadioElement extends HTMLElement {
 
   /////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "radio");
     this.setAttribute("aria-checked", this.toggled);
     this.setAttribute("aria-disabled", this.disabled);
@@ -235,7 +235,7 @@ export default class XRadioElement extends HTMLElement {
   }
 
   #onDisabledAttributeChange() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onClick() {

@@ -311,7 +311,7 @@ export default class XTextEditorElement extends HTMLElement {
   }
 
   connectedCallback() {
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
     this.#updateEmptyAttribute();
 
     if (this.validation === "instant") {
@@ -442,7 +442,7 @@ export default class XTextEditorElement extends HTMLElement {
     }
   }
 
-  #updateAccessabilityAttributes() {
+  #updateAccessibilityAttributes() {
     this.setAttribute("role", "input");
     this.setAttribute("aria-disabled", this.disabled);
 
@@ -475,7 +475,7 @@ export default class XTextEditorElement extends HTMLElement {
 
   #onDisabledAttributeChange() {
     this["#editor"].contentEditable = this.disabled ? "false" : "plaintext-only";
-    this.#updateAccessabilityAttributes();
+    this.#updateAccessibilityAttributes();
   }
 
   #onValidationAttributeChnage() {
